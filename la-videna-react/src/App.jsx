@@ -31,36 +31,19 @@ export default function App() {
     };
 
     return (
-        <>
+        <div className="min-h-screen flex flex-col bg-slate-50 text-slate-800 font-sans">
             {/* Barra superior de Autenticación */}
-            <div style={{
-                background: '#0a140f',
-                color: '#fff',
-                padding: '0.5rem 1.5rem',
-                display: 'flex',
-                justifyContent: 'flex-end',
-                alignItems: 'center',
-                gap: '0.85rem',
-                borderBottom: '1px solid rgba(255,255,255,0.1)',
-                fontSize: '0.88rem'
-            }}>
+            <div className="bg-[#0a140f] text-white px-4 sm:px-6 py-2 flex flex-wrap justify-end items-center gap-3 border-b border-white/10 text-sm">
                 {usuario ? (
                     <>
-                        <span>
-                            👤 <strong>{usuario.nombreCompleto}</strong> ({usuario.rol})
+                        <span className="text-slate-200">
+                            👤 <strong className="text-white">{usuario.nombreCompleto}</strong>{' '}
+                            <span className="text-emerald-400 text-xs font-semibold">({usuario.rol})</span>
                         </span>
                         <button
                             type="button"
                             onClick={cerrarSesion}
-                            style={{
-                                background: '#c62828',
-                                color: '#fff',
-                                border: 'none',
-                                padding: '0.35rem 0.85rem',
-                                borderRadius: '6px',
-                                cursor: 'pointer',
-                                fontWeight: 'bold'
-                            }}
+                            className="bg-red-700 hover:bg-red-800 text-white px-3.5 py-1.5 rounded-md font-bold text-xs sm:text-sm transition cursor-pointer"
                         >
                             Cerrar Sesión
                         </button>
@@ -69,15 +52,7 @@ export default function App() {
                     <button
                         type="button"
                         onClick={() => setModalAuthAbierto(true)}
-                        style={{
-                            background: '#0f6b2e',
-                            color: '#fff',
-                            border: '1px solid #1db954',
-                            padding: '0.38rem 1rem',
-                            borderRadius: '6px',
-                            cursor: 'pointer',
-                            fontWeight: 'bold'
-                        }}
+                        className="bg-emerald-800 hover:bg-emerald-700 text-white border border-emerald-500 px-4 py-1.5 rounded-md font-bold text-xs sm:text-sm transition cursor-pointer"
                     >
                         🔐 Iniciar Sesión / Registrarse
                     </button>
@@ -86,101 +61,225 @@ export default function App() {
 
             <Header />
 
-            <main id="contenido">
+            <main id="contenido" className="flex-1">
                 <Routes>
                     {/* RUTA INICIO (/) */}
-                    <Route path="/" element={
-                        <>
-                            <section className="portada" id="inicio">
-                                <img className="portada-imagen" src="/img/portada.jpg" alt="Cancha techada Complejo Deportivo La Videna" />
-                                <div className="contenedor portada-contenido">
-                                    <p className="portada-etiqueta">Futsal · Vóley · Básquet · Atención 24 Horas</p>
-                                    <h1>Complejo Deportivo La Videna</h1>
-                                    <p className="portada-frase">Reúne a tu equipo, sal a la cancha y disfruta del deporte con sana competencia.</p>
-                                    <div className="portada-botones">
-                                        <Link className="boton boton-primario" to="/canchas">Elegir cancha</Link>
-                                        <Link className="boton boton-secundario" to="/reservas">Cotizar reserva</Link>
+                    <Route
+                        path="/"
+                        element={
+                            <>
+                                <section
+                                    id="inicio"
+                                    className="relative overflow-hidden bg-[#0a140f] text-white"
+                                >
+                                    <img
+                                        src="/img/portada.jpg"
+                                        alt="Cancha techada Complejo Deportivo La Videna"
+                                        className="absolute inset-0 w-full h-full object-cover opacity-35"
+                                    />
+                                    <div className="absolute inset-0 bg-gradient-to-r from-[#0a140f]/95 via-[#0a140f]/75 to-[#0a140f]/50" />
+
+                                    <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-20 sm:py-28">
+                                        <p className="inline-block bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs sm:text-sm font-semibold px-3.5 py-1 rounded-full tracking-wide mb-5">
+                                            Futsal · Vóley · Básquet · Atención 24 Horas
+                                        </p>
+                                        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight max-w-3xl">
+                                            Complejo Deportivo <span className="text-emerald-400">La Videna</span>
+                                        </h1>
+                                        <p className="mt-5 text-base sm:text-lg text-slate-200 max-w-2xl leading-relaxed">
+                                            Reúne a tu equipo, sal a la cancha y disfruta del deporte con sana competencia.
+                                        </p>
+                                        <div className="mt-8 flex flex-wrap gap-4">
+                                            <Link
+                                                to="/canchas"
+                                                className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-6 py-3 rounded-lg shadow-lg shadow-emerald-950/50 transition"
+                                            >
+                                                Elegir cancha
+                                            </Link>
+                                            <Link
+                                                to="/reservas"
+                                                className="bg-white/10 hover:bg-white/20 text-white border border-white/30 backdrop-blur-sm font-semibold px-6 py-3 rounded-lg transition"
+                                            >
+                                                Cotizar reserva
+                                            </Link>
+                                        </div>
+                                    </div>
+                                </section>
+
+                                <CatalogoCanchas onSeleccionarCancha={seleccionarYNavegar} />
+                            </>
+                        }
+                    />
+
+                    {/* RUTA CATÁLOGO DE CANCHAS (/canchas) */}
+                    <Route
+                        path="/canchas"
+                        element={<CatalogoCanchas onSeleccionarCancha={seleccionarYNavegar} />}
+                    />
+
+                    {/* RUTA TARIFAS (/tarifas) */}
+                    <Route
+                        path="/tarifas"
+                        element={
+                            <section id="tarifas" className="py-16 px-4 sm:px-6">
+                                <div className="max-w-5xl mx-auto">
+                                    <div className="text-center mb-10">
+                                        <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900">
+                                            Tarifas y Horarios
+                                        </h2>
+                                        <p className="mt-2 text-slate-600">
+                                            Precios por hora de alquiler según el turno (Atención continua las 24 horas).
+                                        </p>
+                                    </div>
+
+                                    <div className="overflow-x-auto bg-white rounded-2xl shadow-md border border-slate-200">
+                                        <table className="w-full text-left border-collapse">
+                                            <thead>
+                                                <tr className="bg-[#0a140f] text-white text-sm uppercase tracking-wider">
+                                                    <th className="py-4 px-6 font-semibold">Instalación</th>
+                                                    <th className="py-4 px-6 font-semibold">☀ Día (06:00 a 17:59)</th>
+                                                    <th className="py-4 px-6 font-semibold">☾ Noche (18:00 a 05:59)</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody className="divide-y divide-slate-200 text-slate-700">
+                                                <tr className="hover:bg-emerald-50/50 transition">
+                                                    <th className="py-4 px-6 font-semibold text-slate-900">
+                                                        Cancha de Futsal 1
+                                                    </th>
+                                                    <td className="py-4 px-6 font-bold text-emerald-700">S/ 30</td>
+                                                    <td className="py-4 px-6 font-bold text-slate-900">S/ 60</td>
+                                                </tr>
+                                                <tr className="hover:bg-emerald-50/50 transition">
+                                                    <th className="py-4 px-6 font-semibold text-slate-900">
+                                                        Cancha de Futsal 2
+                                                    </th>
+                                                    <td className="py-4 px-6 font-bold text-emerald-700">S/ 30</td>
+                                                    <td className="py-4 px-6 font-bold text-slate-900">S/ 60</td>
+                                                </tr>
+                                                <tr className="hover:bg-emerald-50/50 transition">
+                                                    <th className="py-4 px-6 font-semibold text-slate-900">
+                                                        Cancha de Vóley y Básquet
+                                                    </th>
+                                                    <td className="py-4 px-6 font-bold text-emerald-700">S/ 30</td>
+                                                    <td className="py-4 px-6 font-bold text-slate-900">S/ 35</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <p className="mt-6 bg-emerald-50 border-l-4 border-emerald-600 text-emerald-950 p-4 rounded-r-xl text-sm leading-relaxed">
+                                        <strong>Regla de turnos (24 horas):</strong> El{' '}
+                                        <strong>Turno Día</strong> rige desde las 06:00 a.m. hasta las 05:59 p.m. El{' '}
+                                        <strong>Turno Noche</strong> inicia a las 06:00 p.m. y culmina a las 05:59 a.m.
+                                        del día siguiente.
+                                    </p>
+                                </div>
+                            </section>
+                        }
+                    />
+
+                    {/* RUTA PORTAL DE RESERVAS (/reservas) */}
+                    <Route
+                        path="/reservas"
+                        element={
+                            <PortalReservas
+                                reservas={reservas}
+                                canchaActiva={canchaActiva}
+                                setCanchaActiva={setCanchaActiva}
+                                pestanaActiva={pestanaActiva}
+                                setPestanaActiva={setPestanaActiva}
+                                onAgregarReserva={agregarReserva}
+                                onEliminarReserva={eliminarReserva}
+                                onVaciarReservas={vaciarReservas}
+                            />
+                        }
+                    />
+
+                    {/* RUTA CONTACTO (/contacto) */}
+                    <Route
+                        path="/contacto"
+                        element={
+                            <section id="contacto" className="bg-slate-100 py-16 px-4 sm:px-6">
+                                <div className="max-w-6xl mx-auto">
+                                    <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 text-center mb-10">
+                                        Contacto
+                                    </h2>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                                        <article className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover:shadow-md transition">
+                                            <h3 className="text-sm font-bold uppercase tracking-wider text-emerald-700 mb-2">
+                                                Dirección
+                                            </h3>
+                                            <address className="not-italic text-slate-700 leading-relaxed">
+                                                Remiato, Puerto Maldonado 17001
+                                            </address>
+                                        </article>
+
+                                        <article className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover:shadow-md transition">
+                                            <h3 className="text-sm font-bold uppercase tracking-wider text-emerald-700 mb-2">
+                                                Teléfono
+                                            </h3>
+                                            <p>
+                                                <a
+                                                    href="tel:+51982494280"
+                                                    className="text-slate-900 hover:text-emerald-700 font-semibold hover:underline transition"
+                                                >
+                                                    982 494 280
+                                                </a>
+                                            </p>
+                                        </article>
+
+                                        <article className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover:shadow-md transition">
+                                            <h3 className="text-sm font-bold uppercase tracking-wider text-emerald-700 mb-2">
+                                                WhatsApp
+                                            </h3>
+                                            <p>
+                                                <a
+                                                    href="https://wa.me/51982494280"
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="text-emerald-700 hover:text-emerald-800 font-semibold hover:underline transition"
+                                                >
+                                                    982 494 280
+                                                </a>
+                                            </p>
+                                        </article>
+
+                                        <article className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover:shadow-md transition">
+                                            <h3 className="text-sm font-bold uppercase tracking-wider text-emerald-700 mb-2">
+                                                Redes sociales
+                                            </h3>
+                                            <a
+                                                href="https://www.facebook.com/profile.php?id=100064537675764&locale=es_LA"
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="text-emerald-700 hover:text-emerald-800 font-semibold hover:underline transition"
+                                            >
+                                                Nuestro Facebook
+                                            </a>
+                                        </article>
                                     </div>
                                 </div>
                             </section>
-                            <CatalogoCanchas onSeleccionarCancha={seleccionarYNavegar} />
-                        </>
-                    } />
-
-                    {/* RUTA CATÁLOGO DE CANCHAS (/canchas) */}
-                    <Route path="/canchas" element={
-                        <CatalogoCanchas onSeleccionarCancha={seleccionarYNavegar} />
-                    } />
-
-                    {/* RUTA TARIFAS (/tarifas) */}
-                    <Route path="/tarifas" element={
-                        <section className="seccion" id="tarifas">
-                            <div className="contenedor">
-                                <h2 className="titulo-seccion">Tarifas y Horarios</h2>
-                                <p className="subtitulo-seccion">Precios por hora de alquiler según el turno (Atención continua las 24 horas).</p>
-                                <div className="tabla-contenedor">
-                                    <table className="tabla-tarifas">
-                                        <thead>
-                                            <tr>
-                                                <th>Instalación</th>
-                                                <th>☀ Día (06:00 a 17:59)</th>
-                                                <th>☾ Noche (18:00 a 05:59)</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr><th>Cancha de Futsal 1</th><td>S/ 30</td><td>S/ 60</td></tr>
-                                            <tr><th>Cancha de Futsal 2</th><td>S/ 30</td><td>S/ 60</td></tr>
-                                            <tr><th>Cancha de Vóley y Básquet</th><td>S/ 30</td><td>S/ 35</td></tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                                <p className="nota"><strong>Regla de turnos (24 horas):</strong> El <strong>Turno Día</strong> rige desde las 06:00 a.m. hasta las 05:59 p.m. El <strong>Turno Noche</strong> inicia a las 06:00 p.m. y culmina a las 05:59 a.m. del día siguiente.</p>
-                            </div>
-                        </section>
-                    } />
-
-                    {/* RUTA PORTAL DE RESERVAS (/reservas) */}
-                    <Route path="/reservas" element={
-                        <PortalReservas
-                            reservas={reservas}
-                            canchaActiva={canchaActiva}
-                            setCanchaActiva={setCanchaActiva}
-                            pestanaActiva={pestanaActiva}
-                            setPestanaActiva={setPestanaActiva}
-                            onAgregarReserva={agregarReserva}
-                            onEliminarReserva={eliminarReserva}
-                            onVaciarReservas={vaciarReservas}
-                        />
-                    } />
-
-                    {/* RUTA CONTACTO (/contacto) */}
-                    <Route path="/contacto" element={
-                        <section className="seccion seccion-gris" id="contacto">
-                            <div className="contenedor">
-                                <h2 className="titulo-seccion">Contacto</h2>
-                                <div className="rejilla-contacto">
-                                    <article className="dato"><h3>Dirección</h3><address>Remiato, Puerto Maldonado 17001</address></article>
-                                    <article className="dato"><h3>Teléfono</h3><p><a className="enlace-contacto" href="tel:+51982494280">982 494 280</a></p></article>
-                                    <article className="dato"><h3>WhatsApp</h3><p><a className="enlace-contacto" href="https://wa.me/51982494280" target="_blank" rel="noopener noreferrer">982 494 280</a></p></article>
-                                    <article className="dato"><h3>Redes sociales</h3><a className="enlace-contacto" href="https://www.facebook.com/profile.php?id=100064537675764&locale=es_LA" target="_blank" rel="noopener noreferrer">Nuestro Facebook</a></article>
-                                </div>
-                            </div>
-                        </section>
-                    } />
+                        }
+                    />
 
                     {/* Cualquier ruta desconocida redirige al inicio */}
                     <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
             </main>
 
-            <footer className="pie">
-                <div className="contenedor pie-contenido">
-                    <p className="pie-marca">Complejo Deportivo La Videna</p>
-                    <p className="pie-derechos">© 2026 Complejo Deportivo La Videna. Todos los derechos reservados.</p>
+            <footer className="bg-[#0a140f] text-slate-300 border-t border-white/10 py-8 px-4 sm:px-6">
+                <div className="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-3 text-center sm:text-left">
+                    <p className="text-white font-bold text-lg tracking-wide">
+                        Complejo Deportivo La Videna
+                    </p>
+                    <p className="text-xs sm:text-sm text-slate-400">
+                        © 2026 Complejo Deportivo La Videna. Todos los derechos reservados.
+                    </p>
                 </div>
             </footer>
 
             <ModalAuth abierto={modalAuthAbierto} alCerrar={() => setModalAuthAbierto(false)} />
-        </>
+        </div>
     );
 }

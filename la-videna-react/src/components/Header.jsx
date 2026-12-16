@@ -6,35 +6,98 @@ export default function Header() {
 
     const cerrarMenu = () => setMenuAbierto(false);
 
+    const estiloEnlace = ({ isActive }) =>
+        `block px-3.5 py-2 rounded-lg text-sm font-semibold transition ${
+            isActive
+                ? 'bg-emerald-700 text-white shadow-sm'
+                : 'text-slate-700 hover:bg-emerald-50 hover:text-emerald-800'
+        }`;
+
+    const enlaces = [
+        { to: '/', label: 'Inicio', end: true },
+        { to: '/canchas', label: 'Canchas' },
+        { to: '/tarifas', label: 'Tarifas' },
+        { to: '/reservas', label: 'Reservas' },
+        { to: '/contacto', label: 'Contacto' }
+    ];
+
     return (
-        <header className="encabezado">
-            <div className="contenedor barra">
-                <Link className="marca" to="/" onClick={cerrarMenu}>
-                    <span className="marca-pequena">Complejo Deportivo</span>
-                    <span className="marca-nombre">La Videna</span>
+        <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+                {/* Marca / Logo */}
+                <Link
+                    to="/"
+                    onClick={cerrarMenu}
+                    className="flex flex-col leading-tight group"
+                >
+                    <span className="text-[11px] font-bold uppercase tracking-widest text-emerald-700">
+                        Complejo Deportivo
+                    </span>
+                    <span className="text-xl font-extrabold tracking-tight text-[#0a140f] group-hover:text-emerald-800 transition">
+                        La Videna
+                    </span>
                 </Link>
 
-                <input
-                    type="checkbox"
-                    id="menu-toggle"
-                    className="menu-check"
-                    checked={menuAbierto}
-                    onChange={(e) => setMenuAbierto(e.target.checked)}
-                />
-                <label htmlFor="menu-toggle" className="menu-boton" aria-label="Abrir o cerrar el menú">
-                    <span className="menu-icono" aria-hidden="true"></span>
-                </label>
+                {/* Botón hamburguesa (solo móvil) */}
+                <button
+                    type="button"
+                    onClick={() => setMenuAbierto((prev) => !prev)}
+                    aria-label="Abrir o cerrar el menú"
+                    aria-expanded={menuAbierto}
+                    className="md:hidden p-2 rounded-lg text-slate-700 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-600 transition cursor-pointer"
+                >
+                    {menuAbierto ? (
+                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    ) : (
+                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    )}
+                </button>
 
-                <nav className="menu" aria-label="Navegación principal">
-                    <ul>
-                        <li><NavLink to="/" end onClick={cerrarMenu}>Inicio</NavLink></li>
-                        <li><NavLink to="/canchas" onClick={cerrarMenu}>Canchas</NavLink></li>
-                        <li><NavLink to="/tarifas" onClick={cerrarMenu}>Tarifas</NavLink></li>
-                        <li><NavLink to="/reservas" onClick={cerrarMenu}>Reservas</NavLink></li>
-                        <li><NavLink to="/contacto" onClick={cerrarMenu}>Contacto</NavLink></li>
+                {/* Navegación escritorio */}
+                <nav className="hidden md:block" aria-label="Navegación principal">
+                    <ul className="flex items-center gap-1.5">
+                        {enlaces.map((item) => (
+                            <li key={item.to}>
+                                <NavLink
+                                    to={item.to}
+                                    end={item.end}
+                                    onClick={cerrarMenu}
+                                    className={estiloEnlace}
+                                >
+                                    {item.label}
+                                </NavLink>
+                            </li>
+                        ))}
                     </ul>
                 </nav>
             </div>
+
+            {/* Menú desplegable móvil */}
+            {menuAbierto && (
+                <nav
+                    className="md:hidden bg-white border-t border-slate-200 px-4 py-3 shadow-lg"
+                    aria-label="Navegación móvil"
+                >
+                    <ul className="flex flex-col gap-1.5">
+                        {enlaces.map((item) => (
+                            <li key={item.to}>
+                                <NavLink
+                                    to={item.to}
+                                    end={item.end}
+                                    onClick={cerrarMenu}
+                                    className={estiloEnlace}
+                                >
+                                    {item.label}
+                                </NavLink>
+                            </li>
+                        ))}
+                    </ul>
+                </nav>
+            )}
         </header>
     );
 }
