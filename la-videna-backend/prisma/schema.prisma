@@ -8,49 +8,94 @@ datasource db {
 }
 
 model Usuario {
-  id_usuario      Int       @id @default(autoincrement())
-  nombre_completo String
-  dni_documento   String?   @unique @db.VarChar(15)
-  telefono        String
-  rol             String    @default("CLIENTE") @db.VarChar(20)
-  fecha_registro  DateTime  @default(now())
-  email           String?   @unique
-  password_hash   String?
-  reservas        Reserva[]
+  id_usuario            Int              @id @default(autoincrement())
+  nombre_completo       String
+  dni_documento         String?          @unique @db.VarChar(15)
+  telefono              String
+  rol                   String           @default("CLIENTE") @db.VarChar(20)
+  no_shows              Int              @default(0)
+  fecha_registro        DateTime         @default(now())
+  email                 String?          @unique
+  password_hash         String?
+  reservas              Reserva[]        @relation("ClienteReservas")
+  reservas_actualizadas Reserva[]        @relation("UsuarioActualizador")
+  pagos_verificados     Pago[]           @relation("AdminVerificador")
+  bloqueos_creados      BloqueoHorario[] @relation("BloqueoCreador")
 
   @@map("usuarios")
 }
 
 model Cancha {
-  id_cancha         Int       @id @default(autoincrement())
-  codigo_interno    String    @unique @db.VarChar(30)
-  nombre            String    @db.VarChar(100)
-  categoria         String    @db.VarChar(50)
-  precio_hora_dia   Decimal   @db.Decimal(8, 2)
-  precio_hora_noche Decimal   @db.Decimal(8, 2)
-  imagen_url        String    @db.VarChar(255)
-  estado_operativo  String    @default("ACTIVA") @db.VarChar(20)
+  id_cancha         Int              @id @default(autoincrement())
+  codigo_interno    String           @unique @db.VarChar(30)
+  nombre            String           @db.VarChar(100)
+  categoria         String           @db.VarChar(50)
+  precio_hora_dia   Decimal          @db.Decimal(8, 2)
+  precio_hora_noche Decimal          @db.Decimal(8, 2)
+  imagen_url        String           @db.VarChar(255)
+  estado_operativo  String           @default("ACTIVA") @db.VarChar(20)
   reservas          Reserva[]
+  bloqueos          BloqueoHorario[]
 
   @@map("canchas")
 }
 
 model Reserva {
-  id_reserva       Int      @id @default(autoincrement())
-  codigo_ticket    String   @unique
-  id_usuario       Int
+  id_reserva         Int      @id @default(autoincrement())
+  codigo_ticket      String   @unique
+  id_usuario         Int
+  id_cancha          Int
+  fecha_programada   String
+  hora_inicio        String
+  hora_fin           String
+  duracion_horas     Decimal  @db.Decimal(4, 1)
+  inicio_timestamp   BigInt
+  fin_timestamp      BigInt
+  precio_total       Decimal  @db.Decimal(8, 2)
+  estado             String   @default("PENDIENTE_VALIDACION")
+  notas_adicionales  String?
+  motivo_cancelacion String?
+  actualizado_por    Int?
+  creado_en          DateTime @default(now())
+  cancha             Cancha   @relation(fields: [id_cancha], references: [id_cancha], onDelete: Restrict)
+  usuario            Usuario  @relation("ClienteReservas", fields: [id_usuario], references: [id_usuario], onDelete: Restrict)
+  actualizador       Usuario? @relation("UsuarioActualizador", fields: [actualizado_por], references: [id_usuario], onDelete: SetNull)
+  pagos              Pago[]
+
+  @@index([id_cancha, fecha_programada])
+  @@map("reservas")
+}
+
+model Pago {
+  id_pago          Int      @id @default(autoincrement())
+  id_reserva       Int
+  monto            Decimal  @db.Decimal(8, 2)
+  metodo_pago      String   @default("YAPE") @db.VarChar(20)
+  numero_operacion String?  @db.VarChar(50)
+  estado_pago      String   @default("PENDIENTE") @db.VarChar(20)
+  motivo_anulacion String?
+  verificado_por   Int?
+  fecha_pago       DateTime @default(now())
+  reserva          Reserva  @relation(fields: [id_reserva], references: [id_reserva], onDelete: Cascade)
+  verificador      Usuario? @relation("AdminVerificador", fields: [verificado_por], references: [id_usuario], onDelete: SetNull)
+
+  @@map("pagos")
+}
+
+model BloqueoHorario {
+  id_bloqueo       Int      @id @default(autoincrement())
   id_cancha        Int
   fecha_programada String
   hora_inicio      String
   hora_fin         String
-  duracion_horas   Decimal  @db.Decimal(4, 1)
   inicio_timestamp BigInt
   fin_timestamp    BigInt
-  precio_total     Decimal  @db.Decimal(8, 2)
-  estado           String   @default("CONFIRMADA")
+  motivo           String
+  creado_por       Int?
   creado_en        DateTime @default(now())
-  cancha           Cancha   @relation(fields: [id_cancha], references: [id_cancha])
-  usuario          Usuario  @relation(fields: [id_usuario], references: [id_usuario])
+  cancha           Cancha   @relation(fields: [id_cancha], references: [id_cancha], onDelete: Cascade)
+  creador          Usuario? @relation("BloqueoCreador", fields: [creado_por], references: [id_usuario], onDelete: SetNull)
 
-  @@map("reservas")
+  @@index([id_cancha, fecha_programada])
+  @@map("bloqueos_horario")
 }
