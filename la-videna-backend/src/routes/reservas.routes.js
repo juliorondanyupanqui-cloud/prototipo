@@ -1,24 +1,26 @@
 import { Router } from 'express';
 import {
     listarCanchas,
+    actualizarCancha,
     listarReservas,
+    listarMisReservas,
     crearReserva,
+    actualizarEstadoReserva,
     eliminarReserva
 } from '../controllers/reservas.controller.js';
+import { verificarToken, autenticarOpcional, requerirRol } from '../middlewares/auth.middleware.js';
 
 const router = Router();
 
-router.get('/', (req, res) => {
-    res.json({
-        success: true,
-        message: 'API Complejo Deportivo La Videna | Reservas 24h activa',
-        endpoints: ['/api/v1/canchas', '/api/v1/reservas']
-    });
-});
+// Canchas
+router.get('/canchas', autenticarOpcional, listarCanchas);
+router.patch('/canchas/:id', verificarToken, requerirRol('ADMIN'), actualizarCancha);
 
-router.get('/canchas', listarCanchas);
-router.get('/reservas', listarReservas);
-router.post('/reservas', crearReserva);
-router.delete('/reservas/:id', eliminarReserva);
+// Reservas
+router.get('/reservas', autenticarOpcional, listarReservas);
+router.get('/reservas/historial', verificarToken, listarMisReservas);
+router.post('/reservas', autenticarOpcional, crearReserva);
+router.patch('/reservas/:id/estado', verificarToken, requerirRol('ADMIN', 'ENCARGADO'), actualizarEstadoReserva);
+router.delete('/reservas/:id', verificarToken, eliminarReserva);
 
 export default router;
