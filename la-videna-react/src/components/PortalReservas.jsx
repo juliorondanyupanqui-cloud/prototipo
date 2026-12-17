@@ -1,20 +1,127 @@
-import { useAuth } from '../context/AuthContext';
 import { useState, useMemo, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import Swal from 'sweetalert2';
+import { useAuth } from '../context/AuthContext';
+import { useReservas } from '../context/ReservasContext';
 import {
+    CANCHAS,
     REGEX_CELULAR_PERU,
     obtenerFechaLocalISO,
-    calcularCotizacion,
     generarUrlWhatsApp,
     imprimirTicketReserva
 } from '../utils/motorReservas';
 
-const DURACIONES_RAPIDAS = [1, 1.5, 2, 3];
+const DURACIONES_RAPIDAS = [1, 1.5, 2, 3, 4];
+
+const ESTADOS_ESTILO = {
+    PENDIENTE_VALIDACION: {
+        texto: 'Pendiente de validación',
+        clase: 'bg-amber-100 text-amber-900 border border-amber-200'
+    },
+    CONFIRMADA: {
+        texto: 'Confirmada',
+        clase: 'bg-emerald-100 text-emerald-900 border border-emerald-200'
+    },
+    COMPLETADA: {
+        texto: 'Completada',
+        clase: 'bg-sky-100 text-sky-900 border border-sky-200'
+    },
+    CANCELADA_CLIENTE: {
+        texto: 'Cancelada por cliente',
+        clase: 'bg-red-100 text-red-800 border border-red-200'
+    },
+    CANCELADA_COMPLEJO: {
+        texto: 'Cancelada por complejo',
+        clase: 'bg-red-100 text-red-800 border border-red-200'
+    },
+    NO_SHOW: {
+        texto: 'No asistió (No-Show)',
+        clase: 'bg-purple-100 text-purple-900 border border-purple-200'
+    },
+    EXPIRADA: {
+        texto: 'Expirada',
+        clase: 'bg-slate-200 text-slate-700 border border-slate-300'
+    }
+};
 
 const obtenerHoraActual = () => {
     const ahora = new Date();
     return `${String(ahora.getHours()).padStart(2, '0')}:${String(ahora.getMinutes()).padStart(2, '0')}`;
+};
+
+const obtenerFechaMaxClienteISO = () => {
+    const limite = new Date();
+    limite.setDate(limite.getDate() + 30);
+    const yyyy = limite.getFullYear();
+    const mm = String(limite.getMonth() + 1).padStart(2, '0');
+    const dd = String(limite.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
+};
+
+// Cotizador en vivo sincronizado con la lógica del servidor (bloques de 30 min, UTC-5)
+const calcularCotizacionEnVivo = (canchaObj, fechaStr, horaInicioStr, duracionHoras, reservas, bloqueos) => {
+    if (!canchaObj || !fechaStr || !horaInicioStr || isNaN(duracionHoras) || duracionHoras < 1) {
+        return null;
+    }
+
+    const [horaIni, minIni] = String(horaInicioStr).split(':').map(Number);
+    if (isNaN(horaIni) || isNaN(minIni)) return null;
+
+    const pasos = Math.round(duracionHoras * 2);
+    let horasDia = 0;
+    let horasNoche = 0;
+
+    for (let i = 0; i < pasos; i++) {
+        const minutosTotales = (horaIni * 60 + minIni + i * 30) % 1440;
+        const horaBloque = Math.floor(minutosTotales / 60);
+        if (horaBloque >= 6 && horaBloque < 18) {
+            horasDia += 0.5;
+        } else {
+            horasNoche += 0.5;
+        }
+    }
+
+    const minutosFinTotales = horaIni * 60 + minIni + Math.round(duracionHoras * 60);
+    const cruzoMedianoche = minutosFinTotales >= 1440;
+    const minutosFinDia = minutosFinTotales % 1440;
+    const hhFin = String(Math.floor(minutosFinDia / 60)).padStart(2, '0');
+    const mmFin = String(minutosFinDia % 60).padStart(2, '0');
+
+    const inicioTimestamp = new Date(`${fechaStr}T${horaInicioStr}:00-05:00`).getTime();
+    const finTimestamp = inicioTimestamp + Math.round(duracionHoras * 3600000);
+
+    const tarifaDia = Number(canchaObj.dia);
+    const tarifaNoche = Number(canchaObj.noche);
+    const subtotalDia = Number((horasDia * tarifaDia).toFixed(2));
+    const subtotalNoche = Number((horasNoche * tarifaNoche).toFixed(2));
+    const precioTotal = Number((subtotalDia + subtotalNoche).toFixed(2));
+
+    const conflictoReserva = (reservas || []).find((r) => {
+        if (r.detallesReserva?.instalacionId !== canchaObj.id) return false;
+        return inicioTimestamp < r.detallesReserva.finTimestamp && finTimestamp > r.detallesReserva.inicioTimestamp;
+    });
+
+    const conflictoBloqueo = (bloqueos || []).find((b) => {
+        if (b.instalacionId !== canchaObj.id) return false;
+        return inicioTimestamp < b.finTimestamp && finTimestamp > b.inicioTimestamp;
+    });
+
+    return {
+        nombreCancha: canchaObj.nombre,
+        tarifaDia,
+        tarifaNoche,
+        horasDia,
+        horasNoche,
+        subtotalDia,
+        subtotalNoche,
+        precioTotal,
+        horaFinFormateada: `${hhFin}:${mmFin}`,
+        cruzoMedianoche,
+        inicioTimestamp,
+        finTimestamp,
+        conflicto: conflictoReserva || null,
+        conflictoBloqueo: conflictoBloqueo || null
+    };
 };
 
 const CLASE_INPUT_BASE =
@@ -31,30 +138,51 @@ const obtenerClaseInput = (estado = 'normal') => {
 };
 
 export default function PortalReservas({
-    reservas,
-    canchaActiva,
-    setCanchaActiva,
-    pestanaActiva,
-    setPestanaActiva,
+    reservas: reservasProp,
+    canchaActiva: canchaActivaProp,
+    setCanchaActiva: setCanchaActivaProp,
+    pestanaActiva: pestanaActivaProp,
+    setPestanaActiva: setPestanaActivaProp,
     onAgregarReserva,
-    onEliminarReserva,
-    onVaciarReservas
+    onEliminarReserva
 }) {
-    const { usuario } = useAuth();
+    const { usuario, esStaff } = useAuth();
+    const ctx = useReservas();
 
-    const reservasVisibles = !usuario
-        ? []
-        : usuario.rol === 'ADMIN'
-            ? reservas
-            : reservas.filter(
-                (r) =>
-                    r.cliente?.telefono === usuario.telefono ||
-                    r.cliente?.nombreCompleto?.toLowerCase() === usuario.nombreCompleto?.toLowerCase()
-            );
+    // Usa datos reales del contexto y mantiene compatibilidad con props existentes
+    const reservas = reservasProp ?? ctx.reservas;
+    const canchaActiva = canchaActivaProp ?? ctx.canchaActiva;
+    const setCanchaActiva = setCanchaActivaProp ?? ctx.setCanchaActiva;
+    const pestanaActiva = pestanaActivaProp ?? ctx.pestanaActiva;
+    const setPestanaActiva = setPestanaActivaProp ?? ctx.setPestanaActiva;
+    const agregarReserva = onAgregarReserva ?? ctx.agregarReserva;
+    const cancelarReserva = onEliminarReserva ?? ctx.cancelarReserva;
+    const { canchas, historial, bloqueos } = ctx;
+
+    const listaCanchas = useMemo(() => {
+        if (canchas && canchas.length > 0) {
+            return canchas.map((c) => ({
+                id: c.codigo_interno,
+                nombre: c.nombre,
+                dia: Number(c.precio_hora_dia),
+                noche: Number(c.precio_hora_noche)
+            }));
+        }
+        return Object.values(CANCHAS);
+    }, [canchas]);
+
+    const canchaSeleccionadaObj = useMemo(
+        () => listaCanchas.find((c) => c.id === canchaActiva) || null,
+        [listaCanchas, canchaActiva]
+    );
+
+    // Historial completo desde el servidor (GET /reservas/historial)
+    const reservasVisibles = !usuario ? [] : historial;
 
     const hoyISO = useMemo(() => obtenerFechaLocalISO(), []);
+    const fechaMaxISO = useMemo(() => (esStaff ? undefined : obtenerFechaMaxClienteISO()), [esStaff]);
+    const maxHorasPermitidas = esStaff ? 24 : 4;
 
-    // ---------- React Hook Form (S17) ----------
     const {
         register,
         handleSubmit,
@@ -69,6 +197,9 @@ export default function PortalReservas({
             fecha: hoyISO,
             horaInicio: '19:00',
             duracion: 2,
+            metodoPago: 'YAPE',
+            numeroOperacion: '',
+            pagoInmediato: false,
             comentarios: ''
         }
     });
@@ -84,7 +215,7 @@ export default function PortalReservas({
     const [filtroFecha, setFiltroFecha] = useState(hoyISO);
     const [filtroCancha, setFiltroCancha] = useState('todas');
 
-    // Si hay sesión iniciada autocompleta; al cerrar sesión limpia los campos
+    // Autocompleta si hay sesión; limpia si cierra sesión
     useEffect(() => {
         if (usuario) {
             setValue('nombre', usuario.nombreCompleto || usuario.nombre_completo || '');
@@ -93,15 +224,15 @@ export default function PortalReservas({
             setValue('nombre', '');
             setValue('celular', '');
             setValue('comentarios', '');
+            setValue('numeroOperacion', '');
+            setValue('pagoInmediato', false);
         }
     }, [usuario, setValue]);
 
-    // Al cambiar cancha, fecha u hora se oculta el aviso de la última reserva creada
     useEffect(() => {
         setUltimaCreada(null);
     }, [canchaActiva, fecha, horaInicio]);
 
-    // El celular solo acepta números (máx. 9) antes de pasar a React Hook Form
     const registroCelular = register('celular', {
         required: 'El celular es obligatorio.',
         pattern: {
@@ -149,72 +280,108 @@ export default function PortalReservas({
     }, [celular]);
 
     const cotizacion = useMemo(() => {
-        return calcularCotizacion(canchaActiva, fecha, horaInicio, parseFloat(duracion), reservas);
-    }, [canchaActiva, fecha, horaInicio, duracion, reservas]);
+        return calcularCotizacionEnVivo(
+            canchaSeleccionadaObj,
+            fecha,
+            horaInicio,
+            parseFloat(duracion),
+            reservas,
+            bloqueos
+        );
+    }, [canchaSeleccionadaObj, fecha, horaInicio, duracion, reservas, bloqueos]);
 
-    // Validación de hora pasada para hoy
     const horaActualStr = obtenerHoraActual();
     const esFechaPasada = Boolean(fecha && horaInicio && fecha === hoyISO && horaInicio < horaActualStr);
+    const tieneBloqueoOConflicto = Boolean(cotizacion?.conflicto || cotizacion?.conflictoBloqueo);
 
     const onSubmit = async (datos) => {
-        if (!cotizacion || cotizacion.conflicto) {
+        if (!cotizacion || tieneBloqueoOConflicto) {
             Swal.fire({
                 icon: 'warning',
                 title: 'Horario no disponible',
-                text: 'Existe un cruce de horario con otra reserva. Elige otra hora o cancha.',
+                text: cotizacion?.conflictoBloqueo
+                    ? `La cancha está bloqueada por: ${cotizacion.conflictoBloqueo.motivo}.`
+                    : 'Existe un cruce de horario con otra reserva. Elige otra hora o cancha.',
                 confirmButtonColor: '#0f6b2e'
             });
             return;
         }
 
-        const { nombre, celular, fecha, horaInicio, duracion, comentarios } = datos;
+        const {
+            nombre,
+            celular: tel,
+            fecha: fechaForm,
+            horaInicio: horaForm,
+            duracion: durForm,
+            metodoPago,
+            numeroOperacion,
+            pagoInmediato,
+            comentarios
+        } = datos;
 
         const codigoCorto = 'VID-' + Math.random().toString(36).substring(2, 6).toUpperCase();
-        const nuevaReserva = {
-            id: crypto.randomUUID(),
+        const payload = {
             codigo: codigoCorto,
+            metodoPago,
+            numeroOperacion: numeroOperacion?.trim() || undefined,
+            pagoInmediato: Boolean(esStaff && pagoInmediato),
             cliente: {
                 nombreCompleto: nombre.trim(),
-                telefono: celular
+                telefono: tel
             },
             detallesReserva: {
                 instalacionId: canchaActiva,
                 instalacionNombre: cotizacion.nombreCancha,
-                fechaProgramada: fecha,
-                horaInicio,
+                fechaProgramada: fechaForm,
+                horaInicio: horaForm,
                 horaFin: cotizacion.horaFinFormateada,
                 terminaDiaSiguiente: cotizacion.cruzoMedianoche,
-                duracionHoras: parseFloat(duracion),
+                duracionHoras: parseFloat(durForm),
                 inicioTimestamp: cotizacion.inicioTimestamp,
                 finTimestamp: cotizacion.finTimestamp,
                 notasAdicionales: comentarios.trim() || 'Ninguna'
             },
             facturacion: {
-                tarifaPorHora: { dia: cotizacion.tarifaDia, noche: cotizacion.tarifaNoche },
-                desgloseHoras: { horasDia: cotizacion.horasDia, horasNoche: cotizacion.horasNoche },
-                subtotales: { dia: cotizacion.subtotalDia, noche: cotizacion.subtotalNoche },
                 precioTotal: cotizacion.precioTotal,
-                modalidadPago: '100% Pago Total',
                 moneda: 'PEN'
-            },
-            estado: 'Pago Total (100%) por Validar',
-            auditoria: { fechaCreacion: new Date().toISOString() }
+            }
         };
 
-        await onAgregarReserva(nuevaReserva);
-        setUltimaCreada(nuevaReserva);
-        setFiltroFecha(fecha);
+        try {
+            const guardada = await agregarReserva(payload);
+            setUltimaCreada(guardada || payload);
+            setFiltroFecha(fechaForm);
+            setValue('comentarios', '');
+            setValue('numeroOperacion', '');
+            setValue('pagoInmediato', false);
+        } catch (error) {
+            Swal.fire({
+                icon: 'error',
+                title: 'No se pudo registrar la reserva',
+                text: error.message || 'Verifica los datos e inténtalo nuevamente.',
+                confirmButtonColor: '#0f6b2e'
+            });
+        }
     };
 
     const reservasOcupacion = useMemo(() => {
         return reservas
-            .filter((r) => r.detallesReserva.fechaProgramada === filtroFecha)
-            .filter((r) => filtroCancha === 'todas' || r.detallesReserva.instalacionId === filtroCancha)
+            .filter((r) => r.detallesReserva?.fechaProgramada === filtroFecha)
+            .filter((r) => filtroCancha === 'todas' || r.detallesReserva?.instalacionId === filtroCancha)
             .sort((a, b) => a.detallesReserva.inicioTimestamp - b.detallesReserva.inicioTimestamp);
     }, [reservas, filtroFecha, filtroCancha]);
 
+    const bloqueosOcupacion = useMemo(() => {
+        return (bloqueos || [])
+            .filter((b) => b.fechaProgramada === filtroFecha)
+            .filter((b) => filtroCancha === 'todas' || b.instalacionId === filtroCancha)
+            .sort((a, b) => a.inicioTimestamp - b.inicioTimestamp);
+    }, [bloqueos, filtroFecha, filtroCancha]);
+
     const sumaTotalVisible = useMemo(() => {
-        return reservasVisibles.reduce((acc, r) => acc + Number(r.facturacion?.precioTotal ?? 0), 0);
+        return reservasVisibles
+            .filter((r) => ['PENDIENTE_VALIDACION', 'CONFIRMADA', 'COMPLETADA'].includes(r.estado))
+            .reduce((acc, r) => acc + Number(r.facturacion?.precioTotal ?? 0), 0);
     }, [reservasVisibles]);
 
     return (
@@ -233,7 +400,7 @@ export default function PortalReservas({
                         Portal de Reservas
                     </h2>
                     <p className="mt-2 text-slate-600">
-                        Cotiza tu partido en tiempo real, verifica cruces de horario y gestiona tus alquileres.
+                        Cotiza tu partido en tiempo real, verifica cruces o bloqueos y gestiona tus alquileres.
                     </p>
                 </div>
 
@@ -286,7 +453,7 @@ export default function PortalReservas({
                                     : 'text-slate-600 border-transparent hover:text-slate-900 hover:bg-slate-100'
                             }`}
                         >
-                            <span>📋 3. Mis Reservas</span>
+                            <span>📋 3. {esStaff ? 'Historial del Complejo' : 'Mis Reservas'}</span>
                             <span
                                 className={`text-xs font-extrabold px-2 py-0.5 rounded-full ${
                                     pestanaActiva === 'historial'
@@ -383,9 +550,11 @@ export default function PortalReservas({
                                             className={obtenerClaseInput('normal')}
                                         >
                                             <option value="">Selecciona una cancha</option>
-                                            <option value="futsal1">Cancha de Futsal 1 (Día S/30 · Noche S/60)</option>
-                                            <option value="futsal2">Cancha de Futsal 2 (Día S/30 · Noche S/60)</option>
-                                            <option value="voley-basquet">Vóley y Básquet (Día S/30 · Noche S/35)</option>
+                                            {listaCanchas.map((c) => (
+                                                <option key={c.id} value={c.id}>
+                                                    {c.nombre} (Día S/{c.dia} · Noche S/{c.noche})
+                                                </option>
+                                            ))}
                                         </select>
                                     </div>
 
@@ -397,11 +566,18 @@ export default function PortalReservas({
                                             type="date"
                                             id="fecha"
                                             min={hoyISO}
+                                            max={fechaMaxISO}
                                             className={obtenerClaseInput(errors.fecha ? 'error' : 'normal')}
                                             aria-invalid={errors.fecha ? 'true' : 'false'}
                                             {...register('fecha', {
                                                 required: 'Elige la fecha del partido.',
-                                                validate: (v) => v >= obtenerFechaLocalISO() || 'La fecha no puede ser anterior a hoy.',
+                                                validate: (v) => {
+                                                    if (v < obtenerFechaLocalISO()) return 'La fecha no puede ser anterior a hoy.';
+                                                    if (!esStaff && fechaMaxISO && v > fechaMaxISO) {
+                                                        return 'Máximo 30 días de anticipación.';
+                                                    }
+                                                    return true;
+                                                },
                                                 deps: ['horaInicio']
                                             })}
                                         />
@@ -439,7 +615,7 @@ export default function PortalReservas({
 
                                     <div className="sm:col-span-2 flex flex-col gap-1.5">
                                         <label htmlFor="duracion" className="text-sm font-semibold text-slate-700">
-                                            Duración del alquiler (horas)
+                                            Duración del alquiler (horas · máx. {maxHorasPermitidas}h)
                                         </label>
                                         <div className="flex flex-wrap items-center gap-2.5">
                                             <div className="flex flex-wrap gap-2">
@@ -465,7 +641,7 @@ export default function PortalReservas({
                                                 type="number"
                                                 id="duracion"
                                                 min="1"
-                                                max="24"
+                                                max={maxHorasPermitidas}
                                                 step="0.5"
                                                 className={`${obtenerClaseInput(errors.duracion ? 'error' : 'normal')} !w-28`}
                                                 aria-invalid={errors.duracion ? 'true' : 'false'}
@@ -473,7 +649,10 @@ export default function PortalReservas({
                                                     valueAsNumber: true,
                                                     required: 'Indica la duración.',
                                                     min: { value: 1, message: 'La duración mínima es 1 hora.' },
-                                                    max: { value: 24, message: 'La duración máxima es 24 horas.' },
+                                                    max: {
+                                                        value: maxHorasPermitidas,
+                                                        message: `La duración máxima permitida es ${maxHorasPermitidas} horas.`
+                                                    },
                                                     validate: (v) =>
                                                         (!isNaN(v) && Number.isInteger(v * 2)) || 'Usa bloques de media hora (ej.: 1.5).'
                                                 })}
@@ -485,6 +664,54 @@ export default function PortalReservas({
                                             </small>
                                         )}
                                     </div>
+
+                                    {/* Medio de pago y operación */}
+                                    <div className="flex flex-col gap-1.5">
+                                        <label htmlFor="metodo-pago" className="text-sm font-semibold text-slate-700">
+                                            Método de pago (100%)
+                                        </label>
+                                        <select
+                                            id="metodo-pago"
+                                            className={obtenerClaseInput('normal')}
+                                            {...register('metodoPago')}
+                                        >
+                                            <option value="YAPE">Yape (982 494 280)</option>
+                                            <option value="PLIN">Plin (982 494 280)</option>
+                                            {esStaff && <option value="EFECTIVO">Efectivo en caja</option>}
+                                        </select>
+                                    </div>
+
+                                    <div className="flex flex-col gap-1.5">
+                                        <label htmlFor="numero-operacion" className="text-sm font-semibold text-slate-700">
+                                            N.º de operación{' '}
+                                            <span className="text-xs font-normal text-slate-400">(opcional)</span>
+                                        </label>
+                                        <input
+                                            type="text"
+                                            id="numero-operacion"
+                                            maxLength={50}
+                                            placeholder="Ej.: 04581293"
+                                            className={obtenerClaseInput('normal')}
+                                            {...register('numeroOperacion')}
+                                        />
+                                    </div>
+
+                                    {esStaff && (
+                                        <div className="sm:col-span-2 bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-center gap-3">
+                                            <input
+                                                type="checkbox"
+                                                id="pago-inmediato"
+                                                className="w-4 h-4 accent-emerald-700 cursor-pointer"
+                                                {...register('pagoInmediato')}
+                                            />
+                                            <label
+                                                htmlFor="pago-inmediato"
+                                                className="text-xs sm:text-sm font-semibold text-emerald-950 cursor-pointer"
+                                            >
+                                                Pago verificado en mostrador (confirmar reserva y aprobar pago inmediatamente)
+                                            </label>
+                                        </div>
+                                    )}
 
                                     <div className="sm:col-span-2 flex flex-col gap-1.5">
                                         <label htmlFor="comentarios" className="text-sm font-semibold text-slate-700">
@@ -516,6 +743,15 @@ export default function PortalReservas({
                                         </div>
                                     )}
 
+                                    {cotizacion?.conflictoBloqueo && (
+                                        <div className="sm:col-span-2 bg-amber-50 border border-amber-300 text-amber-950 text-sm rounded-xl p-3.5 font-medium">
+                                            🚧 Cancha bloqueada de{' '}
+                                            <strong>{cotizacion.conflictoBloqueo.horaInicio}</strong> a{' '}
+                                            <strong>{cotizacion.conflictoBloqueo.horaFin}</strong>:{' '}
+                                            {cotizacion.conflictoBloqueo.motivo}.
+                                        </div>
+                                    )}
+
                                     {esFechaPasada && (
                                         <div className="sm:col-span-2 bg-red-50 border border-red-200 text-red-800 text-sm rounded-xl p-3.5 font-medium">
                                             ⚠ Horario inválido: No puedes reservar a las <strong>{horaInicio}</strong>{' '}
@@ -526,7 +762,7 @@ export default function PortalReservas({
                                     <div className="sm:col-span-2 pt-2">
                                         <button
                                             type="submit"
-                                            disabled={!cotizacion || Boolean(cotizacion.conflicto) || esFechaPasada || isSubmitting}
+                                            disabled={!cotizacion || tieneBloqueoOConflicto || esFechaPasada || isSubmitting}
                                             className="w-full bg-emerald-700 hover:bg-emerald-800 active:scale-[0.99] disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-bold py-3.5 px-6 rounded-xl shadow-sm transition cursor-pointer"
                                         >
                                             {isSubmitting ? 'Registrando...' : 'Confirmar y registrar reserva'}
@@ -560,12 +796,20 @@ export default function PortalReservas({
                                                 className={
                                                     !cotizacion
                                                         ? 'text-slate-500'
-                                                        : cotizacion.conflicto
-                                                            ? 'text-red-600 bg-red-50 px-2.5 py-0.5 rounded-full text-xs'
-                                                            : 'text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full text-xs'
+                                                        : cotizacion.conflictoBloqueo
+                                                            ? 'text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full text-xs'
+                                                            : cotizacion.conflicto
+                                                                ? 'text-red-600 bg-red-50 px-2.5 py-0.5 rounded-full text-xs'
+                                                                : 'text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full text-xs'
                                                 }
                                             >
-                                                {!cotizacion ? 'Pendiente' : cotizacion.conflicto ? 'Horario Ocupado' : '✔ Disponible'}
+                                                {!cotizacion
+                                                    ? 'Pendiente'
+                                                    : cotizacion.conflictoBloqueo
+                                                        ? '🚧 Bloqueado'
+                                                        : cotizacion.conflicto
+                                                            ? 'Horario Ocupado'
+                                                            : '✔ Disponible'}
                                             </strong>
                                         </div>
 
@@ -618,7 +862,7 @@ export default function PortalReservas({
                                             </p>
                                             <p className="mt-1 text-xs sm:text-sm">
                                                 Monto total a cancelar (100%):{' '}
-                                                <strong>S/ {ultimaCreada.facturacion.precioTotal.toFixed(2)}</strong>.
+                                                <strong>S/ {Number(ultimaCreada.facturacion?.precioTotal ?? 0).toFixed(2)}</strong>.
                                             </p>
                                             <div className="mt-3 flex flex-wrap gap-2">
                                                 <a
@@ -644,16 +888,16 @@ export default function PortalReservas({
                         </div>
                     )}
 
-                    {/* PESTAÑA 2: HORARIOS OCUPADOS */}
+                    {/* PESTAÑA 2: HORARIOS OCUPADOS Y BLOQUEOS */}
                     {pestanaActiva === 'ocupacion' && (
                         <div className="p-5 sm:p-8">
                             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-6 mb-6 border-b border-slate-100">
                                 <div>
                                     <h3 className="text-xl font-bold text-[#0a140f]">
-                                        Horarios reservados del día
+                                        Horarios ocupados y bloqueos del día
                                     </h3>
                                     <p className="text-sm text-slate-500 mt-1">
-                                        Revisa qué bloques ya están ocupados antes de agendar tu encuentro.
+                                        Revisa qué bloques ya están reservados o cerrados por mantenimiento/clima.
                                     </p>
                                 </div>
                                 <div className="flex flex-wrap gap-3">
@@ -669,15 +913,38 @@ export default function PortalReservas({
                                         className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-600"
                                     >
                                         <option value="todas">Todas las canchas</option>
-                                        <option value="futsal1">Cancha de Futsal 1</option>
-                                        <option value="futsal2">Cancha de Futsal 2</option>
-                                        <option value="voley-basquet">Vóley y Básquet</option>
+                                        {listaCanchas.map((c) => (
+                                            <option key={c.id} value={c.id}>
+                                                {c.nombre}
+                                            </option>
+                                        ))}
                                     </select>
                                 </div>
                             </div>
 
                             <div className="flex flex-col gap-3">
-                                {reservasOcupacion.length === 0 ? (
+                                {/* Bloqueos operativos del día */}
+                                {bloqueosOcupacion.map((b) => (
+                                    <div
+                                        key={`blq-${b.id}`}
+                                        className="bg-amber-50 border border-amber-300 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                                    >
+                                        <div>
+                                            <strong className="text-amber-950 block">
+                                                🚧 {b.instalacionNombre} (Bloqueo operativo)
+                                            </strong>
+                                            <p className="text-xs sm:text-sm text-amber-900 mt-0.5">
+                                                Motivo: <span className="font-semibold">{b.motivo}</span>
+                                            </p>
+                                        </div>
+                                        <span className="inline-flex items-center self-start sm:self-center bg-amber-900 text-amber-100 text-xs font-bold px-3.5 py-1.5 rounded-full whitespace-nowrap">
+                                            🚫 {b.horaInicio} a {b.horaFin}
+                                        </span>
+                                    </div>
+                                ))}
+
+                                {/* Reservas activas del día */}
+                                {reservasOcupacion.length === 0 && bloqueosOcupacion.length === 0 ? (
                                     <div className="bg-emerald-50/70 border border-dashed border-emerald-300 rounded-2xl p-8 text-center text-emerald-900">
                                         <p className="font-medium">
                                             🎉 Todas las instalaciones están 100% libres en la fecha seleccionada (
@@ -685,26 +952,41 @@ export default function PortalReservas({
                                         </p>
                                     </div>
                                 ) : (
-                                    reservasOcupacion.map((r) => (
-                                        <div
-                                            key={r.id}
-                                            className="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-emerald-300 transition"
-                                        >
-                                            <div>
-                                                <strong className="text-slate-900 block">
-                                                    {r.detallesReserva.instalacionNombre}
-                                                </strong>
-                                                <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-                                                    Reservado por: <span className="font-medium text-slate-700">{r.cliente.nombreCompleto}</span> · Código:{' '}
-                                                    <span className="font-mono font-bold text-slate-700">{r.codigo}</span>
-                                                </p>
+                                    reservasOcupacion.map((r) => {
+                                        const badge = ESTADOS_ESTILO[r.estado] || {
+                                            texto: r.estado,
+                                            clase: 'bg-slate-200 text-slate-700'
+                                        };
+                                        return (
+                                            <div
+                                                key={r.id}
+                                                className="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-emerald-300 transition"
+                                            >
+                                                <div>
+                                                    <div className="flex flex-wrap items-center gap-2">
+                                                        <strong className="text-slate-900">
+                                                            {r.detallesReserva.instalacionNombre}
+                                                        </strong>
+                                                        <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${badge.clase}`}>
+                                                            {badge.texto}
+                                                        </span>
+                                                    </div>
+                                                    <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                                                        Reservado por:{' '}
+                                                        <span className="font-medium text-slate-700">
+                                                            {r.cliente.nombreCompleto}
+                                                        </span>{' '}
+                                                        · Código:{' '}
+                                                        <span className="font-mono font-bold text-slate-700">{r.codigo}</span>
+                                                    </p>
+                                                </div>
+                                                <span className="inline-flex items-center self-start sm:self-center bg-slate-900 text-emerald-300 text-xs font-bold px-3.5 py-1.5 rounded-full whitespace-nowrap">
+                                                    ⏰ {r.detallesReserva.horaInicio} a {r.detallesReserva.horaFin}
+                                                    {r.detallesReserva.terminaDiaSiguiente ? ' (+1d)' : ''}
+                                                </span>
                                             </div>
-                                            <span className="inline-flex items-center self-start sm:self-center bg-slate-900 text-emerald-300 text-xs font-bold px-3.5 py-1.5 rounded-full whitespace-nowrap">
-                                                ⏰ {r.detallesReserva.horaInicio} a {r.detallesReserva.horaFin}
-                                                {r.detallesReserva.terminaDiaSiguiente ? ' (+1d)' : ''}
-                                            </span>
-                                        </div>
-                                    ))
+                                        );
+                                    })
                                 )}
                             </div>
                         </div>
@@ -728,27 +1010,18 @@ export default function PortalReservas({
                                     <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-6 mb-6 border-b border-slate-100">
                                         <div>
                                             <h3 className="text-xl font-bold text-[#0a140f]">
-                                                {usuario.rol === 'ADMIN'
-                                                    ? 'Todas las reservas del complejo (Admin)'
+                                                {esStaff
+                                                    ? `Historial completo del complejo (${usuario.rol})`
                                                     : 'Mis reservas guardadas'}
                                             </h3>
                                             <p className="text-sm text-slate-500 mt-1">
-                                                Descarga tu ticket PDF o envía tu comprobante de pago del 100% por WhatsApp.
+                                                Descarga tu ticket PDF, revisa el estado de tu pago o cancela dentro del plazo permitido.
                                             </p>
                                         </div>
                                         <div className="flex flex-wrap items-center gap-3">
                                             <span className="bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full">
-                                                Total acumulado (100%): S/ {sumaTotalVisible.toFixed(2)}
+                                                Total vigente: S/ {sumaTotalVisible.toFixed(2)}
                                             </span>
-                                            {usuario.rol === 'ADMIN' && reservasVisibles.length > 0 && (
-                                                <button
-                                                    type="button"
-                                                    onClick={onVaciarReservas}
-                                                    className="border border-red-300 text-red-700 hover:bg-red-600 hover:text-white hover:border-red-600 text-xs font-bold px-3.5 py-1.5 rounded-lg transition cursor-pointer"
-                                                >
-                                                    Vaciar todo
-                                                </button>
-                                            )}
                                         </div>
                                     </div>
 
@@ -761,10 +1034,19 @@ export default function PortalReservas({
                                         </div>
                                     ) : (
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                                            {[...reservasVisibles].reverse().map((r) => {
+                                            {reservasVisibles.map((r) => {
                                                 const hDia = r.facturacion?.desgloseHoras?.horasDia ?? r.facturacion?.horasDia ?? 0;
                                                 const hNoche = r.facturacion?.desgloseHoras?.horasNoche ?? r.facturacion?.horasNoche ?? 0;
                                                 const total = Number(r.facturacion?.precioTotal ?? 0);
+                                                const badge = ESTADOS_ESTILO[r.estado] || {
+                                                    texto: r.estado,
+                                                    clase: 'bg-amber-100 text-amber-900'
+                                                };
+                                                const puedeCancelar = ['PENDIENTE_VALIDACION', 'CONFIRMADA'].includes(r.estado);
+                                                const pagoPrincipal = r.pagos?.[0];
+                                                const tieneNotas =
+                                                    r.detallesReserva?.notasAdicionales &&
+                                                    r.detallesReserva.notasAdicionales !== 'Ninguna';
 
                                                 return (
                                                     <article
@@ -798,12 +1080,32 @@ export default function PortalReservas({
                                                                     </strong>{' '}
                                                                     ☀ Día {hDia}h | ☾ Noche {hNoche}h
                                                                 </p>
+                                                                {pagoPrincipal && (
+                                                                    <p>
+                                                                        <strong className="text-slate-800">Pago:</strong>{' '}
+                                                                        {pagoPrincipal.metodoPago} ({pagoPrincipal.estadoPago})
+                                                                        {pagoPrincipal.numeroOperacion
+                                                                            ? ` · Op. ${pagoPrincipal.numeroOperacion}`
+                                                                            : ''}
+                                                                    </p>
+                                                                )}
+                                                                {tieneNotas && (
+                                                                    <p>
+                                                                        <strong className="text-slate-800">Notas:</strong>{' '}
+                                                                        {r.detallesReserva.notasAdicionales}
+                                                                    </p>
+                                                                )}
                                                                 <p>
                                                                     <strong className="text-slate-800">Estado:</strong>{' '}
-                                                                    <span className="inline-block bg-amber-100 text-amber-900 text-xs font-semibold px-2 py-0.5 rounded">
-                                                                        {r.estado}
+                                                                    <span className={`inline-block text-xs font-semibold px-2.5 py-0.5 rounded-full ${badge.clase}`}>
+                                                                        {badge.texto}
                                                                     </span>
                                                                 </p>
+                                                                {r.motivoCancelacion && (
+                                                                    <p className="text-xs text-red-700 bg-red-50 rounded-lg px-2.5 py-1.5">
+                                                                        <strong>Motivo:</strong> {r.motivoCancelacion}
+                                                                    </p>
+                                                                )}
                                                             </div>
                                                         </div>
 
@@ -827,13 +1129,15 @@ export default function PortalReservas({
                                                                 >
                                                                     WhatsApp
                                                                 </a>
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={() => onEliminarReserva(r.id)}
-                                                                    className="border border-red-300 text-red-700 hover:bg-red-600 hover:text-white hover:border-red-600 text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer"
-                                                                >
-                                                                    Anular
-                                                                </button>
+                                                                {puedeCancelar && (
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() => cancelarReserva(r.id)}
+                                                                        className="border border-red-300 text-red-700 hover:bg-red-600 hover:text-white hover:border-red-600 text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer"
+                                                                    >
+                                                                        Cancelar
+                                                                    </button>
+                                                                )}
                                                             </div>
                                                         </div>
                                                     </article>

@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { NavLink, Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 export default function Header() {
     const [menuAbierto, setMenuAbierto] = useState(false);
+    const { esStaff } = useAuth();
 
     const cerrarMenu = () => setMenuAbierto(false);
 
@@ -11,6 +13,13 @@ export default function Header() {
             isActive
                 ? 'bg-emerald-700 text-white shadow-sm'
                 : 'text-slate-700 hover:bg-emerald-50 hover:text-emerald-800'
+        }`;
+
+    const estiloEnlaceStaff = ({ isActive }) =>
+        `block px-3.5 py-2 rounded-lg text-sm font-bold transition border ${
+            isActive
+                ? 'bg-[#0a140f] text-emerald-300 border-[#0a140f] shadow-sm'
+                : 'bg-amber-50 text-amber-900 border-amber-200 hover:bg-amber-100'
         }`;
 
     const enlaces = [
@@ -72,6 +81,17 @@ export default function Header() {
                                 </NavLink>
                             </li>
                         ))}
+                        {esStaff && (
+                            <li>
+                                <NavLink
+                                    to="/panel"
+                                    onClick={cerrarMenu}
+                                    className={estiloEnlaceStaff}
+                                >
+                                    ⚙️ Panel Operativo
+                                </NavLink>
+                            </li>
+                        )}
                     </ul>
                 </nav>
             </div>
@@ -95,6 +115,17 @@ export default function Header() {
                                 </NavLink>
                             </li>
                         ))}
+                        {esStaff && (
+                            <li>
+                                <NavLink
+                                    to="/panel"
+                                    onClick={cerrarMenu}
+                                    className={estiloEnlaceStaff}
+                                >
+                                    ⚙️ Panel Operativo
+                                </NavLink>
+                            </li>
+                        )}
                     </ul>
                 </nav>
             )}

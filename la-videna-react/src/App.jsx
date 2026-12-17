@@ -1,14 +1,17 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Routes, Route, Link, useNavigate, Navigate } from 'react-router-dom';
 import Header from './components/Header';
 import CatalogoCanchas from './components/CatalogoCanchas';
 import PortalReservas from './components/PortalReservas';
+import PanelOperativo from './components/PanelOperativo';
 import ModalAuth from './components/ModalAuth.jsx';
 import { useReservas } from './context/ReservasContext.jsx';
 import { useAuth } from './context/AuthContext.jsx';
+import { CANCHAS } from './utils/motorReservas';
 
 export default function App() {
     const {
+        canchas,
         reservas,
         canchaActiva,
         setCanchaActiva,
@@ -16,19 +19,29 @@ export default function App() {
         setPestanaActiva,
         manejarSeleccionCancha,
         agregarReserva,
-        eliminarReserva,
-        vaciarReservas
+        cancelarReserva
     } = useReservas();
 
-    const { usuario, cerrarSesion } = useAuth();
+    const { usuario, esStaff, cargandoAuth, cerrarSesion } = useAuth();
     const [modalAuthAbierto, setModalAuthAbierto] = useState(false);
     const navigate = useNavigate();
 
-    // Al elegir una cancha en el catálogo, selecciona la cancha y navega a /reservas
     const seleccionarYNavegar = (idCancha) => {
         manejarSeleccionCancha(idCancha);
         navigate('/reservas');
     };
+
+    const filasTarifas = useMemo(() => {
+        if (canchas && canchas.length > 0) {
+            return canchas.map((c) => ({
+                id: c.codigo_interno,
+                nombre: c.nombre,
+                dia: Number(c.precio_hora_dia),
+                noche: Number(c.precio_hora_noche)
+            }));
+        }
+        return Object.values(CANCHAS);
+    }, [canchas]);
 
     return (
         <div className="min-h-screen flex flex-col bg-slate-50 text-slate-800 font-sans">
@@ -117,7 +130,7 @@ export default function App() {
                         element={<CatalogoCanchas onSeleccionarCancha={seleccionarYNavegar} />}
                     />
 
-                    {/* RUTA TARIFAS (/tarifas) */}
+                    {/* RUTA TARIFAS (/tarifas) — Dinámica desde PostgreSQL */}
                     <Route
                         path="/tarifas"
                         element={
@@ -142,27 +155,19 @@ export default function App() {
                                                 </tr>
                                             </thead>
                                             <tbody className="divide-y divide-slate-200 text-slate-700">
-                                                <tr className="hover:bg-emerald-50/50 transition">
-                                                    <th className="py-4 px-6 font-semibold text-slate-900">
-                                                        Cancha de Futsal 1
-                                                    </th>
-                                                    <td className="py-4 px-6 font-bold text-emerald-700">S/ 30</td>
-                                                    <td className="py-4 px-6 font-bold text-slate-900">S/ 60</td>
-                                                </tr>
-                                                <tr className="hover:bg-emerald-50/50 transition">
-                                                    <th className="py-4 px-6 font-semibold text-slate-900">
-                                                        Cancha de Futsal 2
-                                                    </th>
-                                                    <td className="py-4 px-6 font-bold text-emerald-700">S/ 30</td>
-                                                    <td className="py-4 px-6 font-bold text-slate-900">S/ 60</td>
-                                                </tr>
-                                                <tr className="hover:bg-emerald-50/50 transition">
-                                                    <th className="py-4 px-6 font-semibold text-slate-900">
-                                                        Cancha de Vóley y Básquet
-                                                    </th>
-                                                    <td className="py-4 px-6 font-bold text-emerald-700">S/ 30</td>
-                                                    <td className="py-4 px-6 font-bold text-slate-900">S/ 35</td>
-                                                </tr>
+                                                {filasTarifas.map((c) => (
+                                                    <tr key={c.id} className="hover:bg-emerald-50/50 transition">
+                                                        <th className="py-4 px-6 font-semibold text-slate-900">
+                                                            {c.nombre}
+                                                        </th>
+                                                        <td className="py-4 px-6 font-bold text-emerald-700">
+                                                            S/ {c.dia}
+                                                        </td>
+                                                        <td className="py-4 px-6 font-bold text-slate-900">
+                                                            S/ {c.noche}
+                                                        </td>
+                                                    </tr>
+                                                ))}
                                             </tbody>
                                         </table>
                                     </div>
@@ -189,9 +194,24 @@ export default function App() {
                                 pestanaActiva={pestanaActiva}
                                 setPestanaActiva={setPestanaActiva}
                                 onAgregarReserva={agregarReserva}
-                                onEliminarReserva={eliminarReserva}
-                                onVaciarReservas={vaciarReservas}
+                                onEliminarReserva={cancelarReserva}
                             />
+                        }
+                    />
+
+                    {/* RUTA PROTEGIDA PANEL OPERATIVO (/panel) */}
+                    <Route
+                        path="/panel"
+                        element={
+                            cargandoAuth ? (
+                                <div className="py-20 text-center text-slate-500 text-sm">
+                                    Verificando permisos...
+                                </div>
+                            ) : esStaff ? (
+                                <PanelOperativo />
+                            ) : (
+                                <Navigate to="/" replace />
+                            )
                         }
                     />
 
