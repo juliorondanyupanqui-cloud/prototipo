@@ -11,7 +11,22 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 4000;
 
-app.use(cors());
+const origenesPermitidos = (process.env.FRONTEND_URL || 'http://localhost:5173')
+    .split(',')
+    .map((url) => url.trim());
+
+app.use(
+    cors({
+        origin: (origin, callback) => {
+            // Permite Postman, curl o pruebas directas del servidor (sin header origin)
+            if (!origin || origenesPermitidos.includes(origin)) {
+                return callback(null, true);
+            }
+            return callback(new Error(`Origen no permitido por CORS: ${origin}`));
+        },
+        credentials: true
+    })
+);
 app.use(express.json());
 
 // Salud del servidor (útil para Render / Railway)
