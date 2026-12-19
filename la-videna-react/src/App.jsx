@@ -88,18 +88,18 @@ export default function App() {
                                     <img
                                         src="/img/portada.jpg"
                                         alt="Cancha techada Complejo Deportivo La Videna"
-                                        className="absolute inset-0 w-full h-full object-cover opacity-35"
+                                        className="absolute inset-0 w-full h-full object-cover object-center"
                                     />
-                                    <div className="absolute inset-0 bg-gradient-to-r from-[#0a140f]/95 via-[#0a140f]/75 to-[#0a140f]/50" />
+                                    <div className="absolute inset-0 bg-gradient-to-r from-[#0a140f]/80 via-[#0a140f]/45 to-[#0a140f]/15" />
 
                                     <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-20 sm:py-28">
-                                        <p className="inline-block bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs sm:text-sm font-semibold px-3.5 py-1 rounded-full tracking-wide mb-5">
+                                        <p className="inline-block bg-[#0a140f]/55 border border-emerald-400/40 text-emerald-200 text-xs sm:text-sm font-semibold px-3.5 py-1 rounded-full tracking-wide mb-5">
                                             Futsal · Vóley · Básquet · Atención 24 Horas
                                         </p>
-                                        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight max-w-3xl">
+                                        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight max-w-3xl drop-shadow-sm">
                                             Complejo Deportivo <span className="text-emerald-400">La Videna</span>
                                         </h1>
-                                        <p className="mt-5 text-base sm:text-lg text-slate-200 max-w-2xl leading-relaxed">
+                                        <p className="mt-5 text-base sm:text-lg text-slate-100 max-w-2xl leading-relaxed drop-shadow-sm">
                                             Reúne a tu equipo, sal a la cancha y disfruta del deporte con sana competencia.
                                         </p>
                                         <div className="mt-8 flex flex-wrap gap-3">
@@ -111,7 +111,7 @@ export default function App() {
                                             </Link>
                                             <Link
                                                 to="/reservas"
-                                                className="border border-white/40 hover:bg-white/10 text-white text-sm sm:text-base font-medium px-5 py-2.5 rounded-md transition-colors"
+                                                className="bg-[#0a140f]/35 hover:bg-[#0a140f]/55 border border-white/50 text-white text-sm sm:text-base font-medium px-5 py-2.5 rounded-md transition-colors"
                                             >
                                                 Cotizar reserva
                                             </Link>
