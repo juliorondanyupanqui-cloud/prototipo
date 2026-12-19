@@ -1,0 +1,275 @@
+{
+  "info": {
+    "_postman_id": "2741ad66-9b2c-4d1b-9001-5d51cee633a1",
+    "name": "La Videna - API Producción",
+    "description": "### Welcome to Postman! This is your first collection. \n\nCollections are your starting point for building and testing APIs. You can use this one to:\n\n• Group related requests\n• Test your API in real-world scenarios\n• Document and share your requests\n\nUpdate the name and overview whenever you’re ready to make it yours.\n\n[Learn more about Postman Collections.](https://learning.postman.com/docs/collections/collections-overview/)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60941962",
+    "_collection_link": "https://go.postman.co/collection/60941962-2741ad66-9b2c-4d1b-9001-5d51cee633a1?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "listar canchas",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/canchas",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "canchas"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Login Admin",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"email\": \"admin@lavidena.pe\",\r\n  \"password\": \"admin123\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/auth/login",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Historial protegido",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/reservas/historial",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "reservas",
+            "historial"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Crear reserva",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"cliente\": {\r\n    \"nombreCompleto\": \"Carlos Mendoza Prueba\",\r\n    \"telefono\": \"987654321\"\r\n  },\r\n  \"detallesReserva\": {\r\n    \"instalacionId\": \"futsal1\",\r\n    \"fechaProgramada\": \"2026-12-20\",\r\n    \"horaInicio\": \"17:00\",\r\n    \"duracionHoras\": 2,\r\n    \"notasAdicionales\": \"Prueba CRUD Postman\"\r\n  },\r\n  \"metodoPago\": \"YAPE\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/reservas",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "reservas"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Validar pago",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PATCH",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"metodoPago\": \"YAPE\",\r\n  \"numeroOperacion\": \"00482915\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/pagos/1/validar",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "pagos",
+            "1",
+            "validar"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Crear bloqueo",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"instalacionId\": \"futsal2\",\r\n  \"fechaProgramada\": \"2026-12-21\",\r\n  \"horaInicio\": \"10:00\",\r\n  \"horaFin\": \"12:00\",\r\n  \"motivo\": \"Mantenimiento preventivo de césped\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/bloqueos",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "bloqueos"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Reporte resumen",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/reportes/resumen",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "reportes",
+            "resumen"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Cancelar reserva",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "DELETE",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"motivo\": \"Prueba de cancelación lógica en Postman\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/reservas/1?id: 1=VID-1J2J",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "reservas",
+            "1"
+          ],
+          "query": [
+            {
+              "key": "id: 1",
+              "value": "VID-1J2J"
+            }
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ]
+}
