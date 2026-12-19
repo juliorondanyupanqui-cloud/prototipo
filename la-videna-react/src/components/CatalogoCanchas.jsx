@@ -112,7 +112,7 @@ export default function CatalogoCanchas({ onSeleccionarCancha }) {
                                             <button
                                                 type="button"
                                                 onClick={() => onSeleccionarCancha(cancha.id)}
-                                                className="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold py-3 px-4 rounded-xl shadow-sm transition cursor-pointer"
+                                                className="w-full bg-emerald-800 hover:bg-emerald-900 text-white text-sm font-semibold py-2.5 px-4 rounded-md transition-colors cursor-pointer"
                                             >
                                                 Reservar {cancha.nombre.replace('Cancha de ', '')}
                                             </button>
@@ -183,7 +183,7 @@ export default function CatalogoCanchas({ onSeleccionarCancha }) {
                                             <button
                                                 type="button"
                                                 onClick={() => onSeleccionarCancha(canchaVoley.id)}
-                                                className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold py-3 px-8 rounded-xl shadow-sm transition cursor-pointer"
+                                                className="w-full sm:w-auto bg-emerald-800 hover:bg-emerald-900 text-white text-sm font-semibold py-2.5 px-6 rounded-md transition-colors cursor-pointer"
                                             >
                                                 Reservar Vóley / Básquet
                                             </button>

@@ -56,18 +56,18 @@ export default function App() {
                         <button
                             type="button"
                             onClick={cerrarSesion}
-                            className="bg-red-700 hover:bg-red-800 text-white px-3.5 py-1.5 rounded-md font-bold text-xs sm:text-sm transition cursor-pointer"
+                            className="border border-white/25 hover:border-white/50 hover:bg-white/10 text-slate-200 hover:text-white px-3 py-1 rounded text-xs font-medium transition-colors cursor-pointer"
                         >
-                            Cerrar Sesión
+                            Cerrar sesión
                         </button>
                     </>
                 ) : (
                     <button
                         type="button"
                         onClick={() => setModalAuthAbierto(true)}
-                        className="bg-emerald-800 hover:bg-emerald-700 text-white border border-emerald-500 px-4 py-1.5 rounded-md font-bold text-xs sm:text-sm transition cursor-pointer"
+                        className="border border-white/25 hover:border-white/50 hover:bg-white/10 text-white px-3.5 py-1 rounded text-xs font-medium transition-colors cursor-pointer"
                     >
-                        🔐 Iniciar Sesión / Registrarse
+                        Iniciar sesión / Registrarse
                     </button>
                 )}
             </div>
@@ -102,16 +102,16 @@ export default function App() {
                                         <p className="mt-5 text-base sm:text-lg text-slate-200 max-w-2xl leading-relaxed">
                                             Reúne a tu equipo, sal a la cancha y disfruta del deporte con sana competencia.
                                         </p>
-                                        <div className="mt-8 flex flex-wrap gap-4">
+                                        <div className="mt-8 flex flex-wrap gap-3">
                                             <Link
                                                 to="/canchas"
-                                                className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-6 py-3 rounded-lg shadow-lg shadow-emerald-950/50 transition"
+                                                className="bg-emerald-700 hover:bg-emerald-600 text-white text-sm sm:text-base font-medium px-5 py-2.5 rounded-md transition-colors"
                                             >
                                                 Elegir cancha
                                             </Link>
                                             <Link
                                                 to="/reservas"
-                                                className="bg-white/10 hover:bg-white/20 text-white border border-white/30 backdrop-blur-sm font-semibold px-6 py-3 rounded-lg transition"
+                                                className="border border-white/40 hover:bg-white/10 text-white text-sm sm:text-base font-medium px-5 py-2.5 rounded-md transition-colors"
                                             >
                                                 Cotizar reserva
                                             </Link>

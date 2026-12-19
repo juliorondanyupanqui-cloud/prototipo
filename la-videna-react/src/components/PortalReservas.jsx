@@ -419,13 +419,13 @@ export default function PortalReservas({
                             role="tab"
                             aria-selected={pestanaActiva === 'cotizar'}
                             onClick={() => setPestanaActiva('cotizar')}
-                            className={`px-5 py-4 text-sm font-bold flex items-center justify-center gap-2 transition cursor-pointer border-b-2 ${
+                            className={`px-5 py-3.5 text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer border-b-2 ${
                                 pestanaActiva === 'cotizar'
-                                    ? 'bg-white text-emerald-800 border-emerald-600'
-                                    : 'text-slate-600 border-transparent hover:text-slate-900 hover:bg-slate-100'
+                                    ? 'bg-white text-emerald-900 font-semibold border-emerald-800'
+                                    : 'text-slate-600 font-medium border-transparent hover:text-slate-900 hover:bg-slate-100/70'
                             }`}
                         >
-                            <span>⚡ 1. Cotizar y Reservar</span>
+                            <span>Cotizar y reservar</span>
                         </button>
 
                         <button
@@ -433,13 +433,13 @@ export default function PortalReservas({
                             role="tab"
                             aria-selected={pestanaActiva === 'ocupacion'}
                             onClick={() => setPestanaActiva('ocupacion')}
-                            className={`px-5 py-4 text-sm font-bold flex items-center justify-center gap-2 transition cursor-pointer border-b-2 ${
+                            className={`px-5 py-3.5 text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer border-b-2 ${
                                 pestanaActiva === 'ocupacion'
-                                    ? 'bg-white text-emerald-800 border-emerald-600'
-                                    : 'text-slate-600 border-transparent hover:text-slate-900 hover:bg-slate-100'
+                                    ? 'bg-white text-emerald-900 font-semibold border-emerald-800'
+                                    : 'text-slate-600 font-medium border-transparent hover:text-slate-900 hover:bg-slate-100/70'
                             }`}
                         >
-                            <span>📅 2. Horarios Ocupados</span>
+                            <span>Horarios ocupados</span>
                         </button>
 
                         <button
@@ -447,18 +447,18 @@ export default function PortalReservas({
                             role="tab"
                             aria-selected={pestanaActiva === 'historial'}
                             onClick={() => setPestanaActiva('historial')}
-                            className={`px-5 py-4 text-sm font-bold flex items-center justify-center gap-2 transition cursor-pointer border-b-2 ${
+                            className={`px-5 py-3.5 text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer border-b-2 ${
                                 pestanaActiva === 'historial'
-                                    ? 'bg-white text-emerald-800 border-emerald-600'
-                                    : 'text-slate-600 border-transparent hover:text-slate-900 hover:bg-slate-100'
+                                    ? 'bg-white text-emerald-900 font-semibold border-emerald-800'
+                                    : 'text-slate-600 font-medium border-transparent hover:text-slate-900 hover:bg-slate-100/70'
                             }`}
                         >
-                            <span>📋 3. {esStaff ? 'Historial del Complejo' : 'Mis Reservas'}</span>
+                            <span>{esStaff ? 'Historial del complejo' : 'Mis reservas'}</span>
                             <span
-                                className={`text-xs font-extrabold px-2 py-0.5 rounded-full ${
+                                className={`text-xs font-medium px-2 py-0.5 rounded ${
                                     pestanaActiva === 'historial'
-                                        ? 'bg-emerald-700 text-white'
-                                        : 'bg-slate-200 text-slate-700'
+                                        ? 'bg-emerald-100 text-emerald-900'
+                                        : 'bg-slate-200/80 text-slate-600'
                                 }`}
                             >
                                 {reservasVisibles.length}
@@ -626,10 +626,10 @@ export default function PortalReservas({
                                                             key={h}
                                                             type="button"
                                                             onClick={() => setValue('duracion', h, { shouldValidate: true })}
-                                                            className={`px-4 py-2 rounded-lg text-sm font-bold border transition cursor-pointer ${
+                                                            className={`px-3.5 py-1.5 rounded-md text-sm font-medium border transition-colors cursor-pointer ${
                                                                 activo
-                                                                    ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm'
-                                                                    : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-emerald-50 hover:text-emerald-800 hover:border-emerald-300'
+                                                                    ? 'bg-slate-900 text-white border-slate-900'
+                                                                    : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50 hover:border-slate-400'
                                                             }`}
                                                         >
                                                             {h}h
@@ -763,7 +763,7 @@ export default function PortalReservas({
                                         <button
                                             type="submit"
                                             disabled={!cotizacion || tieneBloqueoOConflicto || esFechaPasada || isSubmitting}
-                                            className="w-full bg-emerald-700 hover:bg-emerald-800 active:scale-[0.99] disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-bold py-3.5 px-6 rounded-xl shadow-sm transition cursor-pointer"
+                                            className="w-full bg-emerald-800 hover:bg-emerald-900 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white text-sm font-semibold py-3 px-5 rounded-md transition-colors cursor-pointer"
                                         >
                                             {isSubmitting ? 'Registrando...' : 'Confirmar y registrar reserva'}
                                         </button>
@@ -869,16 +869,16 @@ export default function PortalReservas({
                                                     href={generarUrlWhatsApp(ultimaCreada)}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
-                                                    className="inline-flex items-center justify-center bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg transition"
+                                                    className="inline-flex items-center justify-center bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-medium px-3.5 py-2 rounded-md transition-colors"
                                                 >
-                                                    📲 Enviar pago por WhatsApp
+                                                    Enviar pago por WhatsApp
                                                 </a>
                                                 <button
                                                     type="button"
                                                     onClick={() => imprimirTicketReserva(ultimaCreada)}
-                                                    className="inline-flex items-center justify-center bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-2 rounded-lg transition cursor-pointer"
+                                                    className="inline-flex items-center justify-center bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-medium px-3.5 py-2 rounded-md transition-colors cursor-pointer"
                                                 >
-                                                    🖨️ Descargar Ticket PDF
+                                                    Descargar ticket PDF
                                                 </button>
                                             </div>
                                         </div>
@@ -1117,15 +1117,15 @@ export default function PortalReservas({
                                                                 <button
                                                                     type="button"
                                                                     onClick={() => imprimirTicketReserva(r)}
-                                                                    className="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer"
+                                                                    className="bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-medium px-3 py-1.5 rounded-md transition-colors cursor-pointer"
                                                                 >
-                                                                    🖨️ Ticket
+                                                                    Ticket PDF
                                                                 </button>
                                                                 <a
                                                                     href={generarUrlWhatsApp(r)}
                                                                     target="_blank"
                                                                     rel="noopener noreferrer"
-                                                                    className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition"
+                                                                    className="bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-medium px-3 py-1.5 rounded-md transition-colors"
                                                                 >
                                                                     WhatsApp
                                                                 </a>
@@ -1133,7 +1133,7 @@ export default function PortalReservas({
                                                                     <button
                                                                         type="button"
                                                                         onClick={() => cancelarReserva(r.id)}
-                                                                        className="border border-red-300 text-red-700 hover:bg-red-600 hover:text-white hover:border-red-600 text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer"
+                                                                        className="bg-white border border-red-200 text-red-700 hover:bg-red-50 hover:border-red-300 text-xs font-medium px-3 py-1.5 rounded-md transition-colors cursor-pointer"
                                                                     >
                                                                         Cancelar
                                                                     </button>

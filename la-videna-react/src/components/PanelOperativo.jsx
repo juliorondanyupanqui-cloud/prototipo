@@ -395,9 +395,9 @@ export default function PanelOperativo() {
                             cargarCanchasAdmin();
                             recargarDatos();
                         }}
-                        className="self-start sm:self-center bg-emerald-700 hover:bg-emerald-600 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition cursor-pointer"
+                        className="self-start sm:self-center border border-white/25 hover:border-white/50 hover:bg-white/10 text-slate-100 text-xs sm:text-sm font-medium px-3.5 py-2 rounded-md transition-colors cursor-pointer"
                     >
-                        🔄 Actualizar datos
+                        Actualizar datos
                     </button>
                 </div>
 
@@ -407,15 +407,15 @@ export default function PanelOperativo() {
                         <button
                             type="button"
                             onClick={() => setTab('pagos')}
-                            className={`px-4 py-4 text-sm font-bold flex items-center justify-center gap-2 border-b-2 transition cursor-pointer ${
+                            className={`px-4 py-3.5 text-sm flex items-center justify-center gap-2 border-b-2 transition-colors cursor-pointer ${
                                 tab === 'pagos'
-                                    ? 'bg-white text-emerald-800 border-emerald-600'
-                                    : 'text-slate-600 border-transparent hover:bg-slate-100'
+                                    ? 'bg-white text-emerald-900 font-semibold border-emerald-800'
+                                    : 'text-slate-600 font-medium border-transparent hover:text-slate-900 hover:bg-slate-100/70'
                             }`}
                         >
-                            <span>💳 Pagos</span>
+                            <span>Pagos</span>
                             {pagosPendientesCount > 0 && (
-                                <span className="bg-amber-500 text-white text-xs font-extrabold px-2 py-0.5 rounded-full">
+                                <span className="bg-amber-100 text-amber-900 text-xs font-semibold px-2 py-0.5 rounded">
                                     {pagosPendientesCount}
                                 </span>
                             )}
@@ -424,37 +424,37 @@ export default function PanelOperativo() {
                         <button
                             type="button"
                             onClick={() => setTab('reservas')}
-                            className={`px-4 py-4 text-sm font-bold flex items-center justify-center gap-2 border-b-2 transition cursor-pointer ${
+                            className={`px-4 py-3.5 text-sm flex items-center justify-center gap-2 border-b-2 transition-colors cursor-pointer ${
                                 tab === 'reservas'
-                                    ? 'bg-white text-emerald-800 border-emerald-600'
-                                    : 'text-slate-600 border-transparent hover:bg-slate-100'
+                                    ? 'bg-white text-emerald-900 font-semibold border-emerald-800'
+                                    : 'text-slate-600 font-medium border-transparent hover:text-slate-900 hover:bg-slate-100/70'
                             }`}
                         >
-                            <span>📋 Control de Turnos</span>
+                            <span>Control de turnos</span>
                         </button>
 
                         <button
                             type="button"
                             onClick={() => setTab('bloqueos')}
-                            className={`px-4 py-4 text-sm font-bold flex items-center justify-center gap-2 border-b-2 transition cursor-pointer ${
+                            className={`px-4 py-3.5 text-sm flex items-center justify-center gap-2 border-b-2 transition-colors cursor-pointer ${
                                 tab === 'bloqueos'
-                                    ? 'bg-white text-emerald-800 border-emerald-600'
-                                    : 'text-slate-600 border-transparent hover:bg-slate-100'
+                                    ? 'bg-white text-emerald-900 font-semibold border-emerald-800'
+                                    : 'text-slate-600 font-medium border-transparent hover:text-slate-900 hover:bg-slate-100/70'
                             }`}
                         >
-                            <span>🚧 Bloqueos ({bloqueos.length})</span>
+                            <span>Bloqueos ({bloqueos.length})</span>
                         </button>
 
                         <button
                             type="button"
                             onClick={() => setTab('reportes')}
-                            className={`px-4 py-4 text-sm font-bold flex items-center justify-center gap-2 border-b-2 transition cursor-pointer ${
+                            className={`px-4 py-3.5 text-sm flex items-center justify-center gap-2 border-b-2 transition-colors cursor-pointer ${
                                 tab === 'reportes'
-                                    ? 'bg-white text-emerald-800 border-emerald-600'
-                                    : 'text-slate-600 border-transparent hover:bg-slate-100'
+                                    ? 'bg-white text-emerald-900 font-semibold border-emerald-800'
+                                    : 'text-slate-600 font-medium border-transparent hover:text-slate-900 hover:bg-slate-100/70'
                             }`}
                         >
-                            <span>📊 Reportes{esAdmin ? ' y Tarifas' : ''}</span>
+                            <span>Reportes{esAdmin ? ' y tarifas' : ''}</span>
                         </button>
                     </div>
 
@@ -468,19 +468,24 @@ export default function PanelOperativo() {
                                         Al aprobar un pago pendiente, la reserva asociada se confirma automáticamente.
                                     </p>
                                 </div>
-                                <div className="flex flex-wrap gap-2">
-                                    {['PENDIENTE', 'APROBADO', 'ANULADO', 'TODOS'].map((estado) => (
+                                <div className="flex flex-wrap gap-1.5">
+                                    {[
+                                        { id: 'PENDIENTE', label: 'Pendientes' },
+                                        { id: 'APROBADO', label: 'Aprobados' },
+                                        { id: 'ANULADO', label: 'Anulados' },
+                                        { id: 'TODOS', label: 'Todos' }
+                                    ].map((item) => (
                                         <button
-                                            key={estado}
+                                            key={item.id}
                                             type="button"
-                                            onClick={() => setFiltroPago(estado)}
-                                            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
-                                                filtroPago === estado
-                                                    ? 'bg-emerald-700 text-white'
-                                                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                                            onClick={() => setFiltroPago(item.id)}
+                                            className={`px-3 py-1.5 rounded-md text-xs font-medium border transition-colors cursor-pointer ${
+                                                filtroPago === item.id
+                                                    ? 'bg-slate-900 text-white border-slate-900'
+                                                    : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50 hover:text-slate-900'
                                             }`}
                                         >
-                                            {estado}
+                                            {item.label}
                                         </button>
                                     ))}
                                 </div>
@@ -534,16 +539,16 @@ export default function PanelOperativo() {
                                                     <button
                                                         type="button"
                                                         onClick={() => manejarValidarPago(p)}
-                                                        className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3.5 py-2 rounded-lg transition cursor-pointer"
+                                                        className="bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-medium px-3.5 py-1.5 rounded-md transition-colors cursor-pointer"
                                                     >
-                                                        ✔ Validar pago
+                                                        Validar pago
                                                     </button>
                                                 )}
                                                 {esAdmin && p.estadoPago !== 'ANULADO' && (
                                                     <button
                                                         type="button"
                                                         onClick={() => manejarAnularPago(p)}
-                                                        className="border border-red-300 text-red-700 hover:bg-red-600 hover:text-white text-xs font-bold px-3 py-2 rounded-lg transition cursor-pointer"
+                                                        className="bg-white border border-red-200 text-red-700 hover:bg-red-50 hover:border-red-300 text-xs font-medium px-3 py-1.5 rounded-md transition-colors cursor-pointer"
                                                     >
                                                         Anular
                                                     </button>
@@ -627,14 +632,14 @@ export default function PanelOperativo() {
                                                         <button
                                                             type="button"
                                                             onClick={() => manejarCambioEstadoReserva(r, 'COMPLETADA')}
-                                                            className="bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer"
+                                                            className="bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium px-3 py-1.5 rounded-md transition-colors cursor-pointer"
                                                         >
-                                                            ✔ Completada
+                                                            Completada
                                                         </button>
                                                         <button
                                                             type="button"
                                                             onClick={() => manejarCambioEstadoReserva(r, 'NO_SHOW')}
-                                                            className="bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer"
+                                                            className="bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-medium px-3 py-1.5 rounded-md transition-colors cursor-pointer"
                                                         >
                                                             No-Show
                                                         </button>
@@ -644,16 +649,16 @@ export default function PanelOperativo() {
                                                     <button
                                                         type="button"
                                                         onClick={() => manejarCambioEstadoReserva(r, 'EXPIRADA')}
-                                                        className="bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer"
+                                                        className="bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-medium px-3 py-1.5 rounded-md transition-colors cursor-pointer"
                                                     >
-                                                        Marcar Expirada
+                                                        Marcar expirada
                                                     </button>
                                                 )}
                                                 {['PENDIENTE_VALIDACION', 'CONFIRMADA'].includes(r.estado) && (
                                                     <button
                                                         type="button"
                                                         onClick={() => manejarCambioEstadoReserva(r, 'CANCELADA_COMPLEJO')}
-                                                        className="border border-red-300 text-red-700 hover:bg-red-600 hover:text-white text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer"
+                                                        className="bg-white border border-red-200 text-red-700 hover:bg-red-50 hover:border-red-300 text-xs font-medium px-3 py-1.5 rounded-md transition-colors cursor-pointer"
                                                     >
                                                         Cancelar
                                                     </button>
@@ -753,9 +758,9 @@ export default function PanelOperativo() {
                                 <button
                                     type="submit"
                                     disabled={guardandoBloqueo}
-                                    className="w-full bg-amber-600 hover:bg-amber-700 disabled:bg-slate-300 text-white font-bold py-2.5 px-4 rounded-xl text-sm transition cursor-pointer"
+                                    className="w-full bg-slate-900 hover:bg-slate-800 disabled:bg-slate-300 text-white font-medium py-2.5 px-4 rounded-md text-sm transition-colors cursor-pointer"
                                 >
-                                    {guardandoBloqueo ? 'Guardando...' : '🚧 Registrar bloqueo'}
+                                    {guardandoBloqueo ? 'Guardando...' : 'Registrar bloqueo'}
                                 </button>
                             </form>
 
@@ -784,7 +789,7 @@ export default function PanelOperativo() {
                                             <button
                                                 type="button"
                                                 onClick={() => manejarEliminarBloqueo(b)}
-                                                className="self-start sm:self-center border border-red-300 bg-white text-red-700 hover:bg-red-600 hover:text-white text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer"
+                                                className="self-start sm:self-center border border-red-200 bg-white text-red-700 hover:bg-red-50 hover:border-red-300 text-xs font-medium px-3 py-1.5 rounded-md transition-colors cursor-pointer"
                                             >
                                                 Quitar bloqueo
                                             </button>
@@ -829,7 +834,7 @@ export default function PanelOperativo() {
                                         <button
                                             type="button"
                                             onClick={() => cargarReporte(fechaInicioRep, fechaFinRep)}
-                                            className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2 rounded-lg transition cursor-pointer"
+                                            className="bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium px-4 py-2 rounded-md transition-colors cursor-pointer"
                                         >
                                             Filtrar
                                         </button>
@@ -841,7 +846,7 @@ export default function PanelOperativo() {
                                                     setFechaFinRep('');
                                                     cargarReporte('', '');
                                                 }}
-                                                className="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold px-3 py-2 rounded-lg transition cursor-pointer"
+                                                className="bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-medium px-3 py-2 rounded-md transition-colors cursor-pointer"
                                             >
                                                 Ver todo
                                             </button>
@@ -1022,7 +1027,7 @@ export default function PanelOperativo() {
                                                     <button
                                                         type="button"
                                                         onClick={() => manejarGuardarCancha(c.id_cancha)}
-                                                        className="w-full bg-[#0a140f] hover:bg-emerald-800 text-white text-xs font-bold py-2 rounded-lg transition cursor-pointer"
+                                                        className="w-full bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-medium py-2 px-3 rounded-md transition-colors cursor-pointer"
                                                     >
                                                         Guardar cambios
                                                     </button>

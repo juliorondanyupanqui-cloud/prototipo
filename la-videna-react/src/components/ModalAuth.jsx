@@ -78,7 +78,7 @@ export default function ModalAuth({ abierto, alCerrar }) {
                         type="button"
                         onClick={alCerrar}
                         aria-label="Cerrar"
-                        className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition cursor-pointer"
+                        className="w-8 h-8 rounded-md flex items-center justify-center text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors cursor-pointer"
                     >
                         ✕
                     </button>
@@ -179,7 +179,7 @@ export default function ModalAuth({ abierto, alCerrar }) {
                     <button
                         type="submit"
                         disabled={isSubmitting}
-                        className="mt-2 w-full bg-emerald-700 hover:bg-emerald-800 active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold py-3 rounded-xl shadow-sm transition cursor-pointer"
+                        className="mt-2 w-full bg-emerald-800 hover:bg-emerald-900 disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-semibold py-2.5 px-4 rounded-md transition-colors cursor-pointer"
                     >
                         {isSubmitting ? 'Procesando...' : esRegistro ? 'Registrarme' : 'Ingresar'}
                     </button>
@@ -190,7 +190,7 @@ export default function ModalAuth({ abierto, alCerrar }) {
                     <button
                         type="button"
                         onClick={() => setEsRegistro(!esRegistro)}
-                        className="text-emerald-700 hover:text-emerald-800 font-bold underline underline-offset-2 cursor-pointer"
+                        className="text-emerald-800 hover:text-emerald-900 font-medium underline underline-offset-2 cursor-pointer"
                     >
                         {esRegistro ? 'Inicia sesión' : 'Regístrate aquí'}
                     </button>

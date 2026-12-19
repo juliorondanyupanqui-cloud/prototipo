@@ -9,17 +9,24 @@ export default function Header() {
     const cerrarMenu = () => setMenuAbierto(false);
 
     const estiloEnlace = ({ isActive }) =>
-        `block px-3.5 py-2 rounded-lg text-sm font-semibold transition ${
+        `block px-3 py-2 text-sm transition-colors border-b-2 ${
             isActive
-                ? 'bg-emerald-700 text-white shadow-sm'
-                : 'text-slate-700 hover:bg-emerald-50 hover:text-emerald-800'
+                ? 'border-emerald-800 text-emerald-900 font-semibold'
+                : 'border-transparent text-slate-600 hover:text-slate-900 font-medium'
+        }`;
+
+    const estiloEnlaceMovil = ({ isActive }) =>
+        `block px-3 py-2 rounded-md text-sm transition-colors ${
+            isActive
+                ? 'bg-slate-100 text-emerald-900 font-semibold'
+                : 'text-slate-700 hover:bg-slate-50 font-medium'
         }`;
 
     const estiloEnlaceStaff = ({ isActive }) =>
-        `block px-3.5 py-2 rounded-lg text-sm font-bold transition border ${
+        `block px-3 py-1.5 rounded-md text-sm font-medium transition-colors border ${
             isActive
-                ? 'bg-[#0a140f] text-emerald-300 border-[#0a140f] shadow-sm'
-                : 'bg-amber-50 text-amber-900 border-amber-200 hover:bg-amber-100'
+                ? 'bg-slate-900 text-white border-slate-900'
+                : 'bg-white text-slate-800 border-slate-300 hover:border-slate-400 hover:bg-slate-50'
         }`;
 
     const enlaces = [
@@ -53,7 +60,7 @@ export default function Header() {
                     onClick={() => setMenuAbierto((prev) => !prev)}
                     aria-label="Abrir o cerrar el menú"
                     aria-expanded={menuAbierto}
-                    className="md:hidden p-2 rounded-lg text-slate-700 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-600 transition cursor-pointer"
+                    className="md:hidden p-2 rounded-md text-slate-700 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-700 transition-colors cursor-pointer"
                 >
                     {menuAbierto ? (
                         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -68,7 +75,7 @@ export default function Header() {
 
                 {/* Navegación escritorio */}
                 <nav className="hidden md:block" aria-label="Navegación principal">
-                    <ul className="flex items-center gap-1.5">
+                    <ul className="flex items-center gap-1">
                         {enlaces.map((item) => (
                             <li key={item.to}>
                                 <NavLink
@@ -82,13 +89,13 @@ export default function Header() {
                             </li>
                         ))}
                         {esStaff && (
-                            <li>
+                            <li className="ml-2">
                                 <NavLink
                                     to="/panel"
                                     onClick={cerrarMenu}
                                     className={estiloEnlaceStaff}
                                 >
-                                    ⚙️ Panel Operativo
+                                    Panel operativo
                                 </NavLink>
                             </li>
                         )}
@@ -102,27 +109,27 @@ export default function Header() {
                     className="md:hidden bg-white border-t border-slate-200 px-4 py-3 shadow-lg"
                     aria-label="Navegación móvil"
                 >
-                    <ul className="flex flex-col gap-1.5">
+                    <ul className="flex flex-col gap-1">
                         {enlaces.map((item) => (
                             <li key={item.to}>
                                 <NavLink
                                     to={item.to}
                                     end={item.end}
                                     onClick={cerrarMenu}
-                                    className={estiloEnlace}
+                                    className={estiloEnlaceMovil}
                                 >
                                     {item.label}
                                 </NavLink>
                             </li>
                         ))}
                         {esStaff && (
-                            <li>
+                            <li className="pt-1">
                                 <NavLink
                                     to="/panel"
                                     onClick={cerrarMenu}
                                     className={estiloEnlaceStaff}
                                 >
-                                    ⚙️ Panel Operativo
+                                    Panel operativo
                                 </NavLink>
                             </li>
                         )}
