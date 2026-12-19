@@ -109,6 +109,15 @@ export default function PanelOperativo() {
         cargarCanchasAdmin();
     }, [cargarPagos, cargarReporte, cargarCanchasAdmin]);
 
+    useEffect(() => {
+        const sincronizarPanel = () => {
+            cargarPagos();
+            cargarReporte();
+        };
+        window.addEventListener('videna:datos-actualizados', sincronizarPanel);
+        return () => window.removeEventListener('videna:datos-actualizados', sincronizarPanel);
+    }, [cargarPagos, cargarReporte]);
+
     // ---------------- ACCIONES DE PAGOS ----------------
     const manejarValidarPago = async (pago) => {
         const { isConfirmed, value } = await Swal.fire({
